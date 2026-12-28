@@ -53,19 +53,35 @@ async fn the_groups_sheet_registers_and_the_owner_reads_the_group() {
             .code(),
         "record-unseen"
     );
-    // The memberships and the invitations carry rules of the module (one member, the invitee alone accepts, the state): the generic words cannot write them.
+    // The memberships and the invitations carry rules of the module (one member, the invitee alone accepts, the state): the generic words are not
+    // offered for them at all.
     for kind in ["GroupMembership", "GroupInvitation"] {
-        assert!(
-            rig.host
-                .create(
-                    kind,
-                    &[("label".to_owned(), "direct".to_owned())],
-                    &grant,
-                    T0 + 2
-                )
-                .await
-                .is_err(),
-            "{kind} must not be written through the generic words"
-        );
+        let refused = rig
+            .host
+            .create(
+                kind,
+                &[("label".to_owned(), "direct".to_owned())],
+                &grant,
+                T0 + 2,
+            )
+            .await
+            .expect_err("a membership or an invitation is not written through the generic words");
+        assert_eq!(refused.code(), "word-not-offered", "{kind}");
+    }
+    // The owners and the parents of a group are written by the module's own words only: a generic update of a part column is refused.
+    for column in ["owners-1-person", "parents-1-parent", "parents-1-mode"] {
+        let refused = rig
+            .host
+            .update(
+                "Group",
+                made.id,
+                made.revision,
+                &[(column.to_owned(), "x".to_owned())],
+                &grant,
+                T0 + 3,
+            )
+            .await
+            .expect_err("a part column of a group is not written through the generic words");
+        assert_eq!(refused.code(), "field-read-only", "{column}");
     }
 }

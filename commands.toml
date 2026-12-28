@@ -2,7 +2,7 @@ format = "fsp/1"
 role = "module"
 # Sheet of the module `groups`: the group, its memberships and its invitations. Shape rules: a kind is singular, the module plural; what belongs to ONE group and
 # must go with it (owners, parents) is an owned PART of the group; a membership and an invitation are records of their own that hold a required read-only
-# reference `group` (so they are listed by the group and no row outlives it). Everything that carries a rule of the module (owners, parents, memberships,
+# reference `of_group` (so they are listed by the group and no row outlives it). Everything that carries a rule of the module (owners, parents, memberships,
 # invitations) is written by the module's own words only: the generic words cannot write it.
 module = "groups"
 contract = "groups"
