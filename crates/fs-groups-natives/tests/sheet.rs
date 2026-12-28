@@ -8,7 +8,27 @@ const T0: i64 = 1_794_823_200_000;
 
 #[tokio::test]
 async fn the_groups_sheet_registers_and_the_owner_reads_the_group() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    // The sheet names two kinds of other modules (`Person`, `Role`); the host wants every reference target registered, so the rig reads the
+    // sheet with two stand-in kinds appended (a temporary directory of the test; the sheet of the module itself stays as it is).
+    let sheet =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../commands.toml"))
+            .expect("the sheet is readable");
+    let stand_in = |kind: &str, object: &str| {
+        format!(
+            "\n[[kinds]]\nkind = \"{kind}\"\nai_access = \"no\"\nobject = \"{object}\"\nnames = \"label\"\nlabel = \"stand-in.{kind}\"\nsets = [{{ \"set\" = \"records\", \"version\" = 1 }}]\nfield = [\n  {{ name = \"label\", basic = \"text\", required = true, label = \"stand-in.{kind}.label\" }},\n]\n"
+        )
+    };
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("groups-sheet-rig");
+    std::fs::create_dir_all(&root).expect("a directory for the rig");
+    std::fs::write(
+        root.join("commands.toml"),
+        format!(
+            "{sheet}{}{}",
+            stand_in("people", "Person"),
+            stand_in("roles", "Role")
+        ),
+    )
+    .expect("the rig sheet is written");
     let rig = Rig::open(&root, 1_000_000, T0)
         .await
         .expect("the sheet loads and registers");
