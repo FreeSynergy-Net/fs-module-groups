@@ -53,4 +53,19 @@ async fn the_groups_sheet_registers_and_the_owner_reads_the_group() {
             .code(),
         "record-unseen"
     );
+    // The memberships and the invitations carry rules of the module (one member, the invitee alone accepts, the state): the generic words cannot write them.
+    for kind in ["GroupMembership", "GroupInvitation"] {
+        assert!(
+            rig.host
+                .create(
+                    kind,
+                    &[("label".to_owned(), "direct".to_owned())],
+                    &grant,
+                    T0 + 2
+                )
+                .await
+                .is_err(),
+            "{kind} must not be written through the generic words"
+        );
+    }
 }

@@ -1,8 +1,9 @@
 format = "fsp/1"
 role = "module"
-# Sheet (C10, 28.12.2026, local; the rows of crates/fs-groups-natives/tests/sheet.rs load it with the kit rig): the sheet of the module `groups` (replaces fs-groups; ideas/TRIAGE-groups-2026-12-28.md, A1 row 12016).
-# Shape rules used: kind singular, module plural; an ordered or owned set is an OWNED field of its owner (no member kind, no rank key); the vocabulary is the one of tool a0975a33
-# (kind: object, names, sets, extends, field, rules, words, sees, ai_access; field: basic, required, multiple, target, choices, read_only, owned, max_parts).
+# Sheet of the module `groups`: the group, its memberships and its invitations. Shape rules: a kind is singular, the module plural; what belongs to ONE group and
+# must go with it (owners, parents) is an owned PART of the group; a membership and an invitation are records of their own that hold a required read-only
+# reference `group` (so they are listed by the group and no row outlives it). Everything that carries a rule of the module (owners, parents, memberships,
+# invitations) is written by the module's own words only: the generic words cannot write it.
 module = "groups"
 contract = "groups"
 contract_version = "0.1.0"
@@ -14,36 +15,22 @@ requires = []
 host = ">= 0.4"
 rights = "owner-only"
 
-# A membership: a person OR a group is a member (kept apart from the nesting edges: friend lists may hold groups without inheritance). The role is a reference
-# to an open role template of the people/roles lane (fine rights); the module enforces no right itself (Kanidm decides membership, door and host check rights).
+# A membership: exactly one of `member_person` and `member_group` is set (a rule of the native). A person OR a group is a member (kept apart from the nesting
+# parents: friend lists may hold groups without inheritance). The role is a reference to an open role template; the module enforces no right itself.
 [[kinds]]
 kind = "group-membership"
 ai_access = "no"
 object = "GroupMembership"
 names = "label"
 label = "groups.membership"
-sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
+sets = [{ "set" = "records.read", "version" = 1 }]
+word_written = ["group"]
 field = [
   { name = "label", basic = "text", required = true, label = "groups.membership.label" },
+  { name = "group", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.membership.group" },
   { name = "member_person", basic = "reference", target = "Person", label = "groups.membership.person" },
-  { name = "member_group", basic = "reference", target = "Group", label = "groups.membership.group" },
+  { name = "member_group", basic = "reference", target = "Group", label = "groups.membership.member-group" },
   { name = "role", basic = "reference", target = "Role", label = "groups.membership.role" },
-]
-
-# A nesting edge from the child's side: the parent and the mode of the edge (single = displayed only, bottom-up = members count upward as in Kanidm,
-# top-down = the reversed edge). The rules (cycle, depth, AI-never-member, sensitive) are the crate fs-group-nesting of this module, called by the natives
-# `group.nest` and `group.unnest`, not rules of this sheet.
-[[kinds]]
-kind = "group-edge"
-ai_access = "no"
-object = "GroupEdge"
-names = "label"
-label = "groups.edge"
-sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
-field = [
-  { name = "label", basic = "text", required = true, label = "groups.edge.label" },
-  { name = "parent", basic = "reference", target = "Group", required = true, label = "groups.edge.parent" },
-  { name = "mode", basic = "choice", required = true, choices = ["single", "bottom-up", "top-down"], label = "groups.edge.mode" },
 ]
 
 # An invitation: the State pattern of the module (pending, accepted, declined, revoked, expired); accept makes the membership for the invitee only; expiry is
@@ -54,9 +41,11 @@ ai_access = "no"
 object = "GroupInvitation"
 names = "label"
 label = "groups.invitation"
-sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
+sets = [{ "set" = "records.read", "version" = 1 }]
+word_written = ["group", "state"]
 field = [
   { name = "label", basic = "text", required = true, label = "groups.invitation.label" },
+  { name = "group", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.invitation.group" },
   { name = "invitee_person", basic = "reference", target = "Person", label = "groups.invitation.person" },
   { name = "invitee_email", basic = "text", label = "groups.invitation.email" },
   { name = "role", basic = "reference", target = "Role", label = "groups.invitation.role" },
@@ -64,6 +53,8 @@ field = [
   { name = "expires", basic = "dateTime", label = "groups.invitation.expires" },
 ]
 
+# The group. Its name and kind are plain fields; its owners and its parents are owned parts (the host takes them along on trash, restore and purge), written by the
+# module's own words only (at least one owner, no supervised account as owner, no cycle, depth and AI rules are natives of the module).
 [[kinds]]
 kind = "group"
 ai_access = "no"
@@ -71,42 +62,27 @@ object = "Group"
 names = "name"
 label = "groups.group"
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }]
+word_written = ["owners-*-person", "parents-*-parent", "parents-*-mode"]
 words = [
   { word = "delete", human_only = true, expect = "required", ask = "groups.ask.delete" },
 ]
 field = [
   { name = "name", basic = "text", required = true, label = "groups.name" },
-  # free text: team, family, club, ... (a kind may extend Group later)
   { name = "group_kind", basic = "text", label = "groups.kind" },
-  # several owners (at least one: a rule of the native, not of the sheet), visible to everybody (user 17.11.); a supervised account cannot be an owner (native check)
 ]
 
-# The ordered or owned sets of a group are PARTS (rows owned by the group: trash, restore and purge of the group take them along; the position is the order).
-# Each row holds one reference; the rules (at least one owner, no supervised account as owner, cycles, depth) are natives of this module, not of the sheet.
 [[kinds.part]]
 name = "owners"
 max = 64
 field = [
-  { name = "person", basic = "reference", target = "Person", required = true, label = "groups.owners" },
+  { name = "person", basic = "reference", target = "Person", required = true, read_only = true, label = "groups.owners" },
 ]
 
-[[kinds.part]]
-name = "members"
-max = 1024
-field = [
-  { name = "membership", basic = "reference", target = "GroupMembership", required = true, label = "groups.members" },
-]
-
+# The nesting parents of a group: the parent and the mode (single = displayed only, bottom-up = members count upward as in Kanidm, top-down = the reversed edge).
 [[kinds.part]]
 name = "parents"
 max = 32
 field = [
-  { name = "edge", basic = "reference", target = "GroupEdge", required = true, label = "groups.parents" },
-]
-
-[[kinds.part]]
-name = "invitations"
-max = 500
-field = [
-  { name = "invitation", basic = "reference", target = "GroupInvitation", required = true, label = "groups.invitations" },
+  { name = "parent", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.parents" },
+  { name = "mode", basic = "choice", required = true, read_only = true, choices = ["single", "bottom-up", "top-down"], label = "groups.parents.mode" },
 ]

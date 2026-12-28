@@ -1,0 +1,22 @@
+# Words of the groups module (Unicode MessageFormat 2): exactly the label and ask keys of commands.toml, one per line.
+groups.ask.delete = Delete this group?
+groups.group = Group
+groups.invitation = Invitation
+groups.invitation.email = Email address
+groups.invitation.expires = Expires
+groups.invitation.group = Group
+groups.invitation.label = Label
+groups.invitation.person = Invited person
+groups.invitation.role = Role
+groups.invitation.state = State
+groups.kind = Kind
+groups.membership = Membership
+groups.membership.group = Group
+groups.membership.label = Label
+groups.membership.member-group = Member group
+groups.membership.person = Member person
+groups.membership.role = Role
+groups.name = Name
+groups.owners = Owners
+groups.parents = Parent groups
+groups.parents.mode = Mode
