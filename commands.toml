@@ -80,8 +80,34 @@ field = [
   # free text: team, family, club, ... (a kind may extend Group later)
   { name = "group_kind", basic = "text", label = "groups.kind" },
   # several owners (at least one: a rule of the native, not of the sheet), visible to everybody (user 17.11.); a supervised account cannot be an owner (native check)
-  { name = "owners", basic = "reference", target = "Person", multiple = true, label = "groups.owners" },
-  { name = "members", basic = "reference", target = "GroupMembership", multiple = true, owned = true, max_parts = 5000, label = "groups.members" },
-  { name = "parents", basic = "reference", target = "GroupEdge", multiple = true, owned = true, max_parts = 32, label = "groups.parents" },
-  { name = "invitations", basic = "reference", target = "GroupInvitation", multiple = true, owned = true, max_parts = 500, label = "groups.invitations" },
+]
+
+# The ordered or owned sets of a group are PARTS (rows owned by the group: trash, restore and purge of the group take them along; the position is the order).
+# Each row holds one reference; the rules (at least one owner, no supervised account as owner, cycles, depth) are natives of this module, not of the sheet.
+[[kinds.part]]
+name = "owners"
+max = 64
+field = [
+  { name = "person", basic = "reference", target = "Person", required = true, label = "groups.owners" },
+]
+
+[[kinds.part]]
+name = "members"
+max = 5000
+field = [
+  { name = "membership", basic = "reference", target = "GroupMembership", required = true, label = "groups.members" },
+]
+
+[[kinds.part]]
+name = "parents"
+max = 32
+field = [
+  { name = "edge", basic = "reference", target = "GroupEdge", required = true, label = "groups.parents" },
+]
+
+[[kinds.part]]
+name = "invitations"
+max = 500
+field = [
+  { name = "invitation", basic = "reference", target = "GroupInvitation", required = true, label = "groups.invitations" },
 ]
