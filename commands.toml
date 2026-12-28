@@ -43,7 +43,7 @@ sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "versio
 field = [
   { name = "label", basic = "text", required = true, label = "groups.edge.label" },
   { name = "parent", basic = "reference", target = "Group", required = true, label = "groups.edge.parent" },
-  { name = "mode", basic = "text", required = true, choices = ["single", "bottom-up", "top-down"], label = "groups.edge.mode" },
+  { name = "mode", basic = "choice", required = true, choices = ["single", "bottom-up", "top-down"], label = "groups.edge.mode" },
 ]
 
 # An invitation: the State pattern of the module (pending, accepted, declined, revoked, expired); accept makes the membership for the invitee only; expiry is
@@ -60,7 +60,7 @@ field = [
   { name = "invitee_person", basic = "reference", target = "Person", label = "groups.invitation.person" },
   { name = "invitee_email", basic = "text", label = "groups.invitation.email" },
   { name = "role", basic = "reference", target = "Role", label = "groups.invitation.role" },
-  { name = "state", basic = "text", required = true, read_only = true, choices = ["pending", "accepted", "declined", "revoked", "expired"], label = "groups.invitation.state" },
+  { name = "state", basic = "choice", required = true, read_only = true, choices = ["pending", "accepted", "declined", "revoked", "expired"], label = "groups.invitation.state" },
   { name = "expires", basic = "dateTime", label = "groups.invitation.expires" },
 ]
 

@@ -36,10 +36,9 @@ fn the_words_are_the_words_of_the_sheet() {
 fn the_sides_that_must_decide_follow_the_group_kinds() {
     let owner = || ConsentSide::Established("owner".to_owned());
     let vote = || ConsentSide::Established("vote".to_owned());
-    assert!(
-        Consent::required(&ConsentSide::MadeByAdmin, &ConsentSide::MadeByAdmin)
-            .required
-            .is_empty()
+    assert_eq!(
+        Consent::required(&ConsentSide::MadeByAdmin, &ConsentSide::MadeByAdmin).required,
+        Vec::<String>::new()
     );
     assert_eq!(
         Consent::required(&ConsentSide::MadeByAdmin, &owner()).required,
