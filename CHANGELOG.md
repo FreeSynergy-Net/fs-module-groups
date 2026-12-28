@@ -4,6 +4,13 @@ Version = tag.
 
 ## Unreleased
 
+## 0.5.0
+
+- BREAKING, the groups module on the core line replaces the old group module in one release (no wrapper, no re-export): the old crates `fs-group` and `fs-group-service` are deleted; the repo is now `fs-module-groups`. First version of the groups module on the core line: the sheet (kinds `group`, `group-membership`, `group-edge`, `group-invitation`) and the natives `fs-groups-natives` (the life of an invitation, the consent of a nesting link as a setting by group kind). Written with AI help (Claude Sonnet 5.5).
+
+Earlier versions (the old module):
+
+
 - Changed (pre-V1 working version, only lightly tested, may change; the move-6 wave): `fs-lib-group-nesting` 0.0.3 (built on the current types 0.2.5 and decision/registry 0.8.6), so the lock no longer holds the old types 0.1.21 or `fs-types` 0.1.21 through the nesting crate.
 - Changed (breaking, pre-V1 working version, only lightly tested, may change): the four write words `group.create`, `group.update`, `group.delete` and `group.restore` are the module's NATIVE commands declared in its sheet; the host serves no generic word of those keys any more (they return per word when its hand handler goes). All four are `human_only`.
 - Changed (breaking): the contract crates are the 0.8 family (fs-kernel-interfaces 0.8.6, fs-rpc 0.14.4, fs-objects 0.5.1, fs-object-host 0.4.3) and the types crate is fs-kernel-types 0.2.5 (the retired name fs-types is gone; paths fs_kernel_types).
