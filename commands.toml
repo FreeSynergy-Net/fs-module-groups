@@ -24,10 +24,10 @@ object = "GroupMembership"
 names = "label"
 label = "groups.membership"
 sets = [{ "set" = "records.read", "version" = 1 }]
-word_written = ["group"]
+word_written = ["of_group"]
 field = [
   { name = "label", basic = "text", required = true, label = "groups.membership.label" },
-  { name = "group", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.membership.group" },
+  { name = "of_group", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.membership.group" },
   { name = "member_person", basic = "reference", target = "Person", label = "groups.membership.person" },
   { name = "member_group", basic = "reference", target = "Group", label = "groups.membership.member-group" },
   { name = "role", basic = "reference", target = "Role", label = "groups.membership.role" },
@@ -42,10 +42,10 @@ object = "GroupInvitation"
 names = "label"
 label = "groups.invitation"
 sets = [{ "set" = "records.read", "version" = 1 }]
-word_written = ["group", "state"]
+word_written = ["of_group", "state"]
 field = [
   { name = "label", basic = "text", required = true, label = "groups.invitation.label" },
-  { name = "group", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.invitation.group" },
+  { name = "of_group", basic = "reference", target = "Group", required = true, read_only = true, label = "groups.invitation.group" },
   { name = "invitee_person", basic = "reference", target = "Person", label = "groups.invitation.person" },
   { name = "invitee_email", basic = "text", label = "groups.invitation.email" },
   { name = "role", basic = "reference", target = "Role", label = "groups.invitation.role" },

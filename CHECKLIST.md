@@ -12,3 +12,4 @@
 - [ ] 28.12. Owners are visible to everybody (ruled 17.11.), but the sheet rights are owner-only: add a `sees` rule for the owners part when the host offers one for a part.
 - [ ] 28.12. A membership holds EXACTLY one of `member_person` and `member_group` (native rule `exactly_one_member`, row in the natives crate); the natives write the membership, invitation, owners and parents; the person edge refuses a non-person; the invitee alone accepts.
 - [ ] 28.12. The labels of the sheet (`groups.*`) become text objects of the text module; `texts/*.mf2` holds exactly the keys of the sheet until then. `metainfo.xml` `fs:needs person@~0.0.4`: check against the people module.
+- [ ] 28.12. The group reference of a membership and an invitation is the column `of_group` (`group` is a word the storage engine refuses as a column name). When the host offers `follows = true`, both columns carry it.
