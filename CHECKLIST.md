@@ -9,3 +9,4 @@
 - [ ] Two groups of the same name under one parent, and the rights of a member: not in this module (Kanidm decides membership; door and host check rights).
 - [ ] Remove `.fs/ci-patch.toml` before landing; the lock comes from the index.
 - [ ] 28.12. The packaging data of the old module (`catalog/`, `texts/`, `metainfo.xml`, `.fs-rules.toml`) came with the repo: check each file against the new sheet (names of crates, commands, texts) and convert or delete it; nothing of the old module is kept as a compatibility layer.
+- [ ] 28.12. A part holds at most 1024 rows (`MAX_PART_ROWS` of fs-format-fsp), so a group has at most 1024 members as owned rows. A larger group needs another shape (the membership kind carrying a reference to its group, read by a query): decide with the advisors before a large group exists.

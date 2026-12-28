@@ -93,7 +93,7 @@ field = [
 
 [[kinds.part]]
 name = "members"
-max = 5000
+max = 1024
 field = [
   { name = "membership", basic = "reference", target = "GroupMembership", required = true, label = "groups.members" },
 ]
