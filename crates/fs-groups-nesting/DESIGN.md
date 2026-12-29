@@ -27,7 +27,7 @@ A small, standalone rule engine for nested groups. It owns the hierarchy logic (
 | `members.rs` | effective members with origin; concealed origin | Specification |
 | `effect.rs` | `nesting_effect` (numbers, tried on a copy) | Value Object, probe |
 | `audit.rs` | findings on loaded data | Report |
-| `projection.rs` | `kanidm_projection`, `mirror_plan` (TRANSITIONAL: moves to the `Mirroring` implementor in fs-module-group; not part of the rules) | Adapter, Template Method |
+| `projection.rs` | `directory_edges`, `mirror_plan` (TRANSITIONAL: moves to the `Mirroring` implementor in fs-module-group; not part of the rules) | Adapter, Template Method |
 
 Files stay under 300 lines; each has a `Pattern:` line.
 

@@ -45,7 +45,7 @@ fn single_is_allowed_and_sensitive_with_sensitive_too() {
     t.link(&"health", &"open", Mode::Single).unwrap();
     t.link(&"health2", &"health", Mode::BottomUp).unwrap();
     assert!(
-        t.kanidm_projection().is_empty(),
+        t.directory_edges().is_empty(),
         "sensitive groups are never mirrored"
     );
 }

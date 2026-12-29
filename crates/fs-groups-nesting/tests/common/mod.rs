@@ -61,7 +61,7 @@ pub fn memberof(
 /// The persons the directory would show as members of `group`: direct members of the group and of
 /// every group that has `group` in its `memberof` closure.
 pub fn directory_members(t: &T, group: &'static str) -> BTreeSet<&'static str> {
-    let closure = memberof(&t.kanidm_projection());
+    let closure = memberof(&t.directory_edges());
     let mut out = BTreeSet::new();
     for g in t.groups() {
         let in_group = g.id == group || closure.get(g.id).is_some_and(|s| s.contains(group));

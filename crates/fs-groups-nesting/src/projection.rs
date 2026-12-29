@@ -1,4 +1,4 @@
-//! Projection onto Kanidm `memberof` and the dry-run plan.
+//! The wanted nesting edges of a directory and the dry-run plan.
 //!
 //! Pattern: Adapter (tree to directory edges) + Template Method (`mirror_plan`: wanted, compare,
 //! report, always in this order). Nothing is removed silently: an edge that somebody made by hand
@@ -63,10 +63,10 @@ impl<G: GroupId, P: Clone + Ord + 'static> Tree<G, P> {
         self.groups.get(g).is_some_and(crate::Group::is_mirrored)
     }
 
-    /// The native Kanidm edges for the tree: `BottomUp` = lower in upper, `TopDown` = upper in
+    /// The edges a directory that nests groups in one direction (the `memberof` of Kanidm) should hold for the tree: `BottomUp` = lower in upper, `TopDown` = upper in
     /// lower, `Single` = none. Only arcs between two mirrored groups; sorted, no duplicates.
     #[must_use]
-    pub fn kanidm_projection(&self) -> Vec<MemberOf<G>> {
+    pub fn directory_edges(&self) -> Vec<MemberOf<G>> {
         let set: BTreeSet<MemberOf<G>> = self
             .arcs()
             .into_iter()
@@ -85,7 +85,7 @@ impl<G: GroupId, P: Clone + Ord + 'static> Tree<G, P> {
         current: &[MemberOf<G>],
         managed: &[MemberOf<G>],
     ) -> MirrorPlan<G, P> {
-        let wanted: BTreeSet<MemberOf<G>> = self.kanidm_projection().into_iter().collect();
+        let wanted: BTreeSet<MemberOf<G>> = self.directory_edges().into_iter().collect();
         let have: BTreeSet<&MemberOf<G>> = current.iter().collect();
         let add = wanted
             .iter()

@@ -17,7 +17,7 @@ fn native_per_mode() {
     t.link(&"b", &"a", Mode::BottomUp).unwrap();
     t.link(&"c", &"a", Mode::TopDown).unwrap();
     t.link(&"d", &"a", Mode::Single).unwrap();
-    assert_eq!(t.kanidm_projection(), [m("a", "c"), m("b", "a")]);
+    assert_eq!(t.directory_edges(), [m("a", "c"), m("b", "a")]);
 }
 
 #[test]
@@ -93,7 +93,7 @@ fn closure_reaches_a_fixed_point_on_a_diamond_with_mixed_modes() {
     t.link(&"bottom", &"l", Mode::BottomUp).unwrap();
     t.link(&"bottom", &"r", Mode::BottomUp).unwrap();
     t.link(&"side", &"top", Mode::TopDown).unwrap();
-    let closure = memberof(&t.kanidm_projection());
+    let closure = memberof(&t.directory_edges());
     assert_eq!(closure["bottom"].len(), 4, "l, r, top, side");
     for g in ["top", "l", "r", "bottom", "side"] {
         let want: Vec<_> = directory_members(&t, g).into_iter().collect();

@@ -16,7 +16,7 @@ fn bottom_up_members_count_upward() {
     assert_eq!(people(&t, "region"), ["anna", "ben"]);
     assert_eq!(people(&t, "team"), ["anna"]);
     assert_eq!(
-        t.kanidm_projection(),
+        t.directory_edges(),
         [MemberOf {
             member: "team",
             of: "region"
@@ -34,7 +34,7 @@ fn top_down_membership_flows_down() {
     assert_eq!(people(&t, "vize"), ["carla", "dirk"]);
     assert_eq!(people(&t, "chefs"), ["carla"]);
     assert_eq!(
-        t.kanidm_projection(),
+        t.directory_edges(),
         [MemberOf {
             member: "chefs",
             of: "vize"
@@ -50,7 +50,7 @@ fn single_is_display_only() {
     t.link(&"b", &"a", Mode::Single).unwrap();
     assert_eq!(people(&t, "a"), ["x"]);
     assert_eq!(people(&t, "b"), ["y"]);
-    assert!(t.kanidm_projection().is_empty());
+    assert!(t.directory_edges().is_empty());
     assert_eq!(t.edges().len(), 1);
 }
 
@@ -112,14 +112,14 @@ fn default_mode_and_mode_change() {
     );
     t.change_mode(&"b", &"a", Mode::TopDown).unwrap();
     assert_eq!(
-        t.kanidm_projection(),
+        t.directory_edges(),
         [MemberOf {
             member: "a",
             of: "b"
         }]
     );
     t.change_mode(&"b", &"a", Mode::Single).unwrap();
-    assert!(t.kanidm_projection().is_empty());
+    assert!(t.directory_edges().is_empty());
     assert_eq!(
         t.change_mode(&"a", &"b", Mode::Single),
         Err(NestingError::NotLinked {
