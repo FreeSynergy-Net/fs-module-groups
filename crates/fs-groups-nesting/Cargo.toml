@@ -1,6 +1,7 @@
 [package]
 name = "fs-groups-nesting"
 description = "The nesting of groups of the groups module: modes (bottom-up, top-down, single) as rules of the decision standard, cycle, depth, sensitive-flow and AI-account checks, effective members, and a transitional Kanidm projection helper that moves to the Kanidm connection"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
