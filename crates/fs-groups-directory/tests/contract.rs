@@ -1,7 +1,7 @@
 //! Rows of the directory contract: the normal form of a group and the words of the faults.
 
+use fs_core_objects::ObjectId;
 use fs_groups_directory::{DirectoryFault, DirectoryGroup};
-use fs_object::ObjectId;
 
 fn id(n: u8) -> ObjectId {
     ObjectId::from_bytes([n, 2, 3, 4, 5, 6, 0x70, 8, 0x80, 1, 2, 3, 4, 5, 6, 7])

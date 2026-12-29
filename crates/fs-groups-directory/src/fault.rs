@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
 
 /// Why a directory call failed.
 #[derive(Clone, Debug, PartialEq, Eq)]

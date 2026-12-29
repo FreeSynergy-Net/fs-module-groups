@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object - the wanted state of one mirrored group, normalised so two of them compare without caring for order.
 
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
 
 /// A group as a directory should hold it.
 #[derive(Clone, Debug, PartialEq, Eq)]

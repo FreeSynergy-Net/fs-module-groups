@@ -15,7 +15,7 @@ use std::future::Future;
 pub use fault::DirectoryFault;
 pub use group::DirectoryGroup;
 
-use fs_object::ObjectId;
+use fs_core_objects::ObjectId;
 
 /// A directory that mirrors groups. Every call is idempotent; the directory is told the state, never a command sequence.
 pub trait GroupDirectory {
