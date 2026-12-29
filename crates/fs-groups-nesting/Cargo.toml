@@ -1,0 +1,24 @@
+[package]
+name = "fs-groups-nesting"
+description = "The nesting of groups of the groups module: modes (bottom-up, top-down, single) as rules of the decision standard, cycle, depth, sensitive-flow and AI-account checks, effective members, and a transitional Kanidm projection helper that moves to the Kanidm connection"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+keywords = ["groups", "nesting", "access-control", "hierarchy"]
+categories = ["data-structures", "algorithms"]
+
+# The decision standard (the one trait every rule extends) and its registry key trait.
+[dependencies]
+fs-kernel-decision = { version = "0.8.6", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.8.6", registry = "freesynergy" }
+
+[dev-dependencies]
+# The conformance kit (test equipment), run by every rule.
+fs-kernel-decision = { version = "0.8.6", registry = "freesynergy", features = ["kit"] }
+
+[lints]
+workspace = true

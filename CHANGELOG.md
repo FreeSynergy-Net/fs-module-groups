@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- The nesting crate `fs-groups-nesting` moved in from `fs-lib-group-nesting` 0.0.3 with its rows and its DESIGN.md (modes, cycle, depth, AI-never-member, sensitive flow, effective members, the transitional Kanidm projection and mirror plan). The old library repo is not continued. Its rules still extend the decision standard of `fs-kernel-decision`; the move to the core operator trait is a card.
+
 ## 0.5.0
 
 - BREAKING, the groups module on the core line replaces the old group module in one release (no wrapper, no re-export): the old crates `fs-group` and `fs-group-service` are deleted; the repo is now `fs-module-groups`. First version of the groups module on the core line: the sheet (kinds `group`, `group-membership`, `group-edge`, `group-invitation`) and the natives `fs-groups-natives` (the life of an invitation, the consent of a nesting link as a setting by group kind). Written with AI help (Claude Sonnet 5.5).
