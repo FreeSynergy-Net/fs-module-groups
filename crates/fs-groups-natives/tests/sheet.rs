@@ -68,6 +68,23 @@ async fn the_groups_sheet_registers_and_the_owner_reads_the_group() {
             .expect_err("a membership or an invitation is not written through the generic words");
         assert_eq!(refused.code(), "word-not-offered", "{kind}");
     }
+    // The same holds for a CREATE: a group made through the generic words may not set the owners (one person) or the parents.
+    for column in ["owners-1-person", "parents-1-parent", "parents-1-mode"] {
+        let refused = rig
+            .host
+            .create(
+                "Group",
+                &[
+                    ("name".to_owned(), "Sneaky".to_owned()),
+                    (column.to_owned(), "x".to_owned()),
+                ],
+                &grant,
+                T0 + 2,
+            )
+            .await
+            .expect_err("a part column of a group is not set by a generic create");
+        assert_eq!(refused.code(), "field-read-only", "create {column}");
+    }
     // The owners and the parents of a group are written by the module's own words only: a generic update of a part column is refused.
     for column in ["owners-1-person", "parents-1-parent", "parents-1-mode"] {
         let refused = rig
