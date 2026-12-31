@@ -3,7 +3,7 @@
 //! Pattern: Value Object - a closed two-way choice: a person of ours, or an account of a foreign directory that no person maps to.
 
 use fs_core_value::PersonRef;
-use fs_group_mirror::ForeignAccount;
+use fs_group_directory_contract::ForeignAccount;
 
 /// A member of a group.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

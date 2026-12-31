@@ -184,3 +184,35 @@ fn a_mode_request_fits_only_the_mode_it_was_made_for() {
         .is_ok()
     );
 }
+
+#[test]
+fn an_accepted_invitation_builds_the_membership_and_remembers_itself() {
+    use fs_group_directory_contract::PersonKind;
+    let inv = invitation(None);
+    assert_eq!(
+        inv.joined(id(80), PersonKind::Human, at(6))
+            .expect_err("not accepted"),
+        GroupProblem::NotPending
+    );
+    let yes = inv
+        .answered_by(&person(2), InvitationAnswer::Accept, at(5))
+        .expect("accepted");
+    let row = yes
+        .joined(id(80), PersonKind::Human, at(6))
+        .expect("joined");
+    assert_eq!(
+        (row.from_invitation(), row.group(), row.since()),
+        (Some(id(60)), id(1), at(5))
+    );
+    assert_eq!(row.role(), Some(&RoleRef::manager()));
+    assert_eq!(
+        yes.joined(id(80), PersonKind::Unknown, at(6))
+            .expect_err("refused"),
+        GroupProblem::AiStatusUnknown
+    );
+    assert_eq!(
+        yes.joined(id(80), PersonKind::Ai, at(6))
+            .expect_err("refused"),
+        GroupProblem::AgentNotAdmin
+    );
+}

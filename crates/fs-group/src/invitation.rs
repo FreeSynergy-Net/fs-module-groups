@@ -3,10 +3,12 @@
 //! Pattern: State - a small life (pending, then accepted, declined, revoked or expired) with the transitions as pure functions; only a
 //! pending invitation moves. Writing the membership an acceptance leads to is the work of the module, not of this value.
 
+use crate::membership::Membership;
 use crate::problem::GroupProblem;
 use crate::role::RoleRef;
 use fs_core_time::Utc;
 use fs_core_value::{ObjectId, PersonRef, Revision};
+use fs_group_directory_contract::PersonKind;
 
 /// The state of an invitation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -134,5 +136,22 @@ impl Invitation {
             return Err(GroupProblem::NotPending);
         }
         Ok(self.moved(InvitationState::Revoked, now))
+    }
+
+    /// The membership an accepted invitation leads to: the one place that builds a membership from an invitation. The same rules as
+    /// for a new membership apply to the kind (an AI or an unknown account is refused).
+    ///
+    /// # Errors
+    /// `NotPending` when the invitation was not accepted; the refusals of [`Membership::of_person`].
+    pub fn joined(
+        &self,
+        id: ObjectId,
+        kind: PersonKind,
+        now: Utc,
+    ) -> Result<Membership, GroupProblem> {
+        if self.state != InvitationState::Accepted {
+            return Err(GroupProblem::NotPending);
+        }
+        Membership::of_invitation(id, self, kind, self.answered.unwrap_or(now))
     }
 }

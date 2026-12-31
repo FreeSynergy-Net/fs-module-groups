@@ -8,7 +8,7 @@ use crate::problem::GroupProblem;
 use crate::role::{Level, RoleRef};
 use fs_core_time::Utc;
 use fs_core_value::{ObjectId, PartyKind, PersonRef, Revision};
-use fs_group_mirror::{ForeignAccount, PersonKind};
+use fs_group_directory_contract::{ForeignAccount, PersonKind};
 
 /// Whether a stored membership counts right now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -236,13 +236,25 @@ impl Membership {
         self.from_invitation
     }
 
-    /// The membership as one that came from accepting this invitation.
-    #[must_use]
-    pub fn from_invitation_of(self, invitation: ObjectId) -> Self {
-        Self {
-            from_invitation: Some(invitation),
-            ..self
-        }
+    /// The membership of an accepted invitation (built in the accept path of [`crate::Invitation::joined`] only): the same rules as for
+    /// a new membership, and the row remembers the invitation.
+    pub(crate) fn of_invitation(
+        id: ObjectId,
+        invitation: &crate::Invitation,
+        kind: PersonKind,
+        since: Utc,
+    ) -> Result<Self, GroupProblem> {
+        let mut row = Self::of_person(
+            id,
+            invitation.group,
+            invitation.invitee.clone(),
+            kind,
+            invitation.role.clone(),
+            since,
+            invitation.invited_by.clone(),
+        )?;
+        row.from_invitation = Some(invitation.id);
+        Ok(row)
     }
 
     /// Whether the row counts.
@@ -266,31 +278,5 @@ impl Membership {
     #[must_use]
     pub const fn is_current(&self) -> bool {
         self.until.is_none()
-    }
-}
-
-/// Which memberships a list returns; the state comes from `until` and is never stored.
-///
-/// Pattern: Specification - a small selection rule, the same in every provider.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum MemberFilter {
-    /// Current members only (`until` empty); the default.
-    #[default]
-    Current,
-    /// Former members only (`until` set).
-    Former,
-    /// Both.
-    All,
-}
-
-impl MemberFilter {
-    /// Whether the membership passes the filter.
-    #[must_use]
-    pub fn matches(self, membership: &Membership) -> bool {
-        match self {
-            Self::Current => membership.until.is_none(),
-            Self::Former => membership.until.is_some(),
-            Self::All => true,
-        }
     }
 }

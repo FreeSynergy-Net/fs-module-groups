@@ -9,7 +9,7 @@ use fs_core_value::{CheckedName, Line};
 use fs_group::{
     FieldLimits, Group, GroupDraft, Mirroring, NestingMode, Sensitivity, Standing, Visibility,
 };
-use fs_group_mirror::PersonKind;
+use fs_group_directory_contract::PersonKind;
 
 #[test]
 fn everyone_sees_an_open_list_members_need_standing_managers_need_the_right() {

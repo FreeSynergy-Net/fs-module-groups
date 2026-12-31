@@ -6,7 +6,7 @@
 use fs_core_time::Utc;
 use fs_core_value::{ObjectId, PartyKind, PersonRef, Reference};
 use fs_group::{Member, Membership};
-use fs_group_mirror::PersonKind;
+use fs_group_directory_contract::PersonKind;
 
 /// The object id with the number `n` (a version 7 id).
 pub fn id(n: u8) -> ObjectId {

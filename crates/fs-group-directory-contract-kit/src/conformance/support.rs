@@ -4,7 +4,7 @@
 
 use fs_core_value::{ObjectId, PartyKind, PersonRef, Reference};
 
-use fs_group_mirror::{DirectoryError, GroupChange, MemberItem, PersonKind};
+use fs_group_directory_contract::{DirectoryError, GroupChange, MemberItem, PersonKind};
 
 /// How a test prepares a directory (the contract cannot create accounts or foreign members itself).
 pub trait Seed {

@@ -9,7 +9,7 @@ use fs_group::nesting::{effective_groups, effective_members};
 use fs_group::{
     DepthLimit, InForce, Link, Member, Membership, NestingMode, NestingTree, Sensitivity,
 };
-use fs_group_mirror::{ForeignAccount, PersonKind};
+use fs_group_directory_contract::{ForeignAccount, PersonKind};
 
 fn tree(count: u8, links: &[(u8, u8, NestingMode)]) -> NestingTree {
     let mut t = NestingTree::new(DepthLimit::default());

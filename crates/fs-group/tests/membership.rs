@@ -7,7 +7,7 @@ mod common;
 use common::{at, id, person};
 use fs_core_value::{PartyKind, PersonRef};
 use fs_group::{GroupProblem, InForce, Level, MemberFilter, Membership, RoleRef};
-use fs_group_mirror::{ForeignAccount, PersonKind};
+use fs_group_directory_contract::{ForeignAccount, PersonKind};
 
 fn join(kind: PersonKind, role: Option<RoleRef>) -> Result<Membership, GroupProblem> {
     Membership::of_person(id(50), id(1), person(1), kind, role, at(1), person(0))

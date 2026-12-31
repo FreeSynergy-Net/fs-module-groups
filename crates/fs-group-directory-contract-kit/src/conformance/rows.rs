@@ -3,7 +3,9 @@
 //! Pattern: Contract test (rows as functions) - see the parent module.
 
 use super::support::{Row, Seed, change, expect, failed, group_id, human, person};
-use fs_group_mirror::{DirectoryError, GroupDirectory, MemberItem, PersonKind, Refusal};
+use fs_group_directory_contract::{
+    DirectoryError, GroupDirectory, MemberItem, PersonKind, Refusal,
+};
 
 /// The stable codes: the strings are a promise.
 ///

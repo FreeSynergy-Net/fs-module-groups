@@ -7,7 +7,9 @@ use super::rows::{
     row_remove_unknown, row_round_trip, row_unmapped_left_out,
 };
 use super::support::{Row, Seed, change, expect, group_id, human, person};
-use fs_group_mirror::{DirectoryError, GroupDirectory, MemberItem, PersonKind, Refusal};
+use fs_group_directory_contract::{
+    DirectoryError, GroupDirectory, MemberItem, PersonKind, Refusal,
+};
 
 /// Runs every row on a directory that works; returns the sentences of the broken rows.
 ///

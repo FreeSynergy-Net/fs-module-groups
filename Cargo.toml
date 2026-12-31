@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-group", "crates/fs-group-mirror", "crates/fs-group-mirror-kit"]
+members = ["crates/fs-group", "crates/fs-group-directory-contract", "crates/fs-group-directory-contract-kit"]
 
 [workspace.package]
 version = "0.5.0"
