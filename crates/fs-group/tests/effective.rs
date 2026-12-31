@@ -196,6 +196,6 @@ fn the_walk_never_turns_a_foreign_member_into_a_membership_or_a_grant() {
         person(0),
     );
     assert_eq!(foreign.level(), fs_group::Level::None);
-    assert_eq!(effective_members(&t, &[foreign.clone()], id(1)).len(), 0);
-    assert_eq!(effective_members(&t, &[foreign], id(2)).len(), 0);
+    assert_eq!(effective_members(&t, std::slice::from_ref(&foreign), id(1)).len(), 0);
+    assert_eq!(effective_members(&t, std::slice::from_ref(&foreign), id(2)).len(), 0);
 }
