@@ -104,7 +104,7 @@ fn ways_may_mix_bottom_up_and_top_down() {
 fn an_ai_row_does_not_count_and_a_former_member_does_not_count() {
     let t = tree(1, &[]);
     let ai = member(50, 1, 1).reassessed(PersonKind::Ai);
-    assert_eq!(ai.in_force, InForce::NotHuman);
+    assert_eq!(ai.in_force(), InForce::NotHuman);
     let gone = member(51, 1, 2).left(at(5));
     assert!(effective_members(&t, &[ai, gone], id(1)).is_empty());
 }
@@ -119,7 +119,7 @@ fn foreign_accounts_are_not_persons_and_not_listed() {
         at(1),
         person(0),
     );
-    assert!(matches!(row.member, Member::Foreign(_)));
+    assert!(matches!(row.member(), Member::Foreign(_)));
     assert!(effective_members(&t, &[row], id(1)).is_empty());
 }
 
@@ -182,4 +182,19 @@ fn a_hidden_source_shows_only_inherited() {
         middle_hidden.via.is_empty(),
         "the shape of the tree stays hidden"
     );
+}
+
+#[test]
+fn the_walk_never_turns_a_foreign_member_into_a_membership_or_a_grant() {
+    let t = tree(2, &[(1, 2, NestingMode::BottomUp)]);
+    let foreign = Membership::of_foreign(
+        id(50),
+        id(1),
+        ForeignAccount("old".to_owned()),
+        at(1),
+        person(0),
+    );
+    assert_eq!(foreign.level(), fs_group::Level::None);
+    assert!(effective_members(&t, &[foreign.clone()], id(1)).is_empty());
+    assert!(effective_members(&t, &[foreign], id(2)).is_empty());
 }

@@ -3,7 +3,8 @@
 //! Pattern: Specification - one pure function over the links and the direct memberships: the direct members of a group and of every
 //! group with an arc way into it (`BottomUp` and `TopDown` arcs may mix, like a directory's `memberof`). One breadth-first search; the
 //! first find per source is the shortest way. Memberships that do not count (an AI, an administrator of unknown kind) and former
-//! members are left out; foreign directory accounts are not persons and are left out.
+//! members are left out; foreign directory accounts are not persons and are left out: a foreign member never becomes a
+//! person's membership, a level or a right through this walk (the walk only ever reads `Member::Person` rows).
 
 use super::graph::{forward, hull};
 use super::tree::NestingTree;
@@ -59,12 +60,12 @@ pub struct EffectiveGroup {
 }
 
 /// The direct memberships that count: current, in force, held by a person.
-fn counting<'a>(
-    memberships: &'a [Membership],
+fn counting(
+    memberships: &[Membership],
     group: ObjectId,
-) -> impl Iterator<Item = (&'a PersonRef, &'a Membership)> {
-    memberships.iter().filter_map(move |m| match &m.member {
-        Member::Person(person) if m.group == group && m.is_current() && m.in_force.counts() => {
+) -> impl Iterator<Item = (&PersonRef, &Membership)> {
+    memberships.iter().filter_map(move |m| match m.member() {
+        Member::Person(person) if m.group() == group && m.is_current() && m.in_force().counts() => {
             Some((person, m))
         }
         _ => None,
@@ -92,7 +93,7 @@ pub fn effective_members(
                     inherited: Vec::new(),
                 });
             if source.group == group {
-                entry.direct.get_or_insert(row.id);
+                entry.direct.get_or_insert(row.id());
             } else if !entry.inherited.iter().any(|i| i.from == Some(source.group)) {
                 entry.inherited.push(Inherited {
                     from: Some(source.group),
@@ -118,7 +119,7 @@ pub fn effective_groups(
         .flat_map(|g| {
             counting(memberships, *g)
                 .filter(|(p, _)| p.id == person.id)
-                .map(move |(_, m)| (*g, m.id))
+                .map(move |(_, m)| (*g, m.id()))
         })
         .collect();
     for (start, row) in direct_in {

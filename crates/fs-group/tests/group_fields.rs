@@ -127,3 +127,28 @@ fn problem_codes_are_stable_words_with_a_message_key() {
         "no two codes share a word"
     );
 }
+
+#[test]
+fn a_refusal_names_ids_only_never_a_name_of_a_group() {
+    use fs_group::{DepthLimit, NestingTree};
+    let mut t = NestingTree::new(DepthLimit::default());
+    t.add_group(id(1), Sensitivity::Ordinary).expect("group");
+    t.add_group(id(2), Sensitivity::Special).expect("group");
+    let refusal = t
+        .link(id(1), id(2), NestingMode::BottomUp)
+        .expect_err("flow");
+    assert_eq!(refusal.problem, GroupProblem::SensitiveFlow);
+    assert_eq!(refusal.groups, vec![id(1), id(2)]);
+    // The text of a refusal is the message key only; the debug form holds the code and the ids and nothing else.
+    assert_eq!(refusal.to_string(), "group-problem-sensitive-flow");
+    assert_eq!(
+        format!("{refusal:?}"),
+        format!(
+            "Refusal {{ problem: SensitiveFlow, groups: [{:?}, {:?}] }}",
+            id(1),
+            id(2)
+        )
+    );
+    let params = GroupProblem::SensitiveFlow.coded();
+    assert_eq!(params.params().count(), 0);
+}

@@ -2,7 +2,10 @@
 //!
 //! Pattern: Contract test (rows as functions) - see the parent module.
 
-use super::rows::*;
+use super::rows::{
+    row_codes_stable, row_delta_only, row_foreign_kept, row_idempotent, row_not_a_human_refused,
+    row_remove_unknown, row_round_trip, row_unmapped_left_out,
+};
 use super::support::{Row, Seed, change, expect, group_id, human, person};
 use fs_group_directory::{DirectoryError, GroupDirectory, MemberItem, PersonKind, Refusal};
 

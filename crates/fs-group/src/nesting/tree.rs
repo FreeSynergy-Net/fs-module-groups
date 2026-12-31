@@ -132,10 +132,11 @@ impl NestingTree {
     ) -> Result<Link, Refusal> {
         self.known(&[child, parent])?;
         let new = Link::new(child, parent, mode);
-        if let Some(old) = self.link_of(child, parent) {
-            if old.mode == mode {
-                return Err(GroupProblem::ModeUnchanged.into());
-            }
+        if self
+            .link_of(child, parent)
+            .is_some_and(|old| old.mode == mode)
+        {
+            return Err(GroupProblem::ModeUnchanged.into());
         }
         self.admit(&self.without(child, parent), &new)?;
         Ok(new)

@@ -52,5 +52,5 @@ pub fn members_of(list: &[fs_group::nesting::EffectiveMember]) -> Vec<PersonRef>
 
 /// Whether the membership is held by this person.
 pub fn held_by(m: &Membership, who: u8) -> bool {
-    matches!(&m.member, Member::Person(p) if *p == person(who))
+    matches!(m.member(), Member::Person(p) if *p == person(who))
 }

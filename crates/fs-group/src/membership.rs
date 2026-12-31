@@ -5,7 +5,7 @@
 
 use crate::member::Member;
 use crate::problem::GroupProblem;
-use crate::role::RoleRef;
+use crate::role::{Level, RoleRef};
 use fs_core_time::Utc;
 use fs_core_value::{ObjectId, PartyKind, PersonRef, Revision};
 use fs_group_directory::{ForeignAccount, PersonKind};
@@ -17,20 +17,19 @@ pub enum InForce {
     Yes,
     /// The account is marked as an AI (after it joined, or old data): the row stays but does not count.
     NotHuman,
-    /// An administrator role of an account of which nobody knows that it is a human: the row stays but does not count.
+    /// An account of which nobody knows that it is a human: the row stays but does not count.
     KindUnknown,
 }
 
 impl InForce {
-    /// Whether a membership with this role of an account of this kind counts. Fail closed: only a human holds an administrator role.
+    /// Whether a membership of an account of this kind counts. Fail closed: only a human counts; an account of unknown kind counts
+    /// like an AI, whatever the role (it can be added once the person facts say `Human`).
     #[must_use]
-    pub fn of(kind: PersonKind, role: Option<&RoleRef>) -> Self {
-        let admin = role.is_some_and(RoleRef::is_admin);
+    pub const fn of(kind: PersonKind) -> Self {
         match kind {
             PersonKind::Human => Self::Yes,
             PersonKind::Ai => Self::NotHuman,
-            _ if admin => Self::KindUnknown,
-            _ => Self::Yes,
+            _ => Self::KindUnknown,
         }
     }
 
@@ -46,25 +45,25 @@ impl InForce {
 #[non_exhaustive]
 pub struct Membership {
     /// The id of the row.
-    pub id: ObjectId,
+    id: ObjectId,
     /// The state counter.
-    pub revision: Revision,
+    revision: Revision,
     /// The group.
-    pub group: ObjectId,
+    group: ObjectId,
     /// Who is the member.
-    pub member: Member,
+    member: Member,
     /// `None` is a plain member.
-    pub role: Option<RoleRef>,
+    role: Option<RoleRef>,
     /// Since when.
-    pub since: Utc,
+    since: Utc,
     /// `None` is a current member; `Some(t)` left at `t` (a former member).
-    pub until: Option<Utc>,
+    until: Option<Utc>,
     /// Who added the member.
-    pub added_by: PersonRef,
+    added_by: PersonRef,
     /// Set when the membership came from accepting an invitation.
-    pub from_invitation: Option<ObjectId>,
+    from_invitation: Option<ObjectId>,
     /// Whether the row counts.
-    pub in_force: InForce,
+    in_force: InForce,
 }
 
 impl Membership {
@@ -85,14 +84,7 @@ impl Membership {
         if !matches!(person.kind, PartyKind::Person | PartyKind::Profile) {
             return Err(GroupProblem::MemberKindNotAllowed);
         }
-        let in_force = InForce::of(kind, role.as_ref());
-        let admin = role.as_ref().is_some_and(RoleRef::is_admin);
-        match (in_force, admin) {
-            (InForce::NotHuman, true) => return Err(GroupProblem::AgentNotAdmin),
-            (InForce::NotHuman, false) => return Err(GroupProblem::AiNotMember),
-            (InForce::KindUnknown, _) => return Err(GroupProblem::AiStatusUnknown),
-            (InForce::Yes, _) => {}
-        }
+        Self::admitted(kind, role.as_ref())?;
         Ok(Self::row(
             id,
             group,
@@ -113,6 +105,19 @@ impl Membership {
         added_by: PersonRef,
     ) -> Self {
         Self::row(id, group, Member::Foreign(account), None, since, added_by)
+    }
+
+    /// The refusal for an account of this kind with this role, `Ok` for a human. An AI is never a member (never an administrator);
+    /// an account of unknown kind counts as an AI.
+    fn admitted(kind: PersonKind, role: Option<&RoleRef>) -> Result<(), GroupProblem> {
+        match InForce::of(kind) {
+            InForce::Yes => Ok(()),
+            InForce::NotHuman if role.is_some_and(RoleRef::is_admin) => {
+                Err(GroupProblem::AgentNotAdmin)
+            }
+            InForce::NotHuman => Err(GroupProblem::AiNotMember),
+            InForce::KindUnknown => Err(GroupProblem::AiStatusUnknown),
+        }
     }
 
     fn row(
@@ -137,7 +142,8 @@ impl Membership {
         }
     }
 
-    /// The membership with another role, one revision higher. The same rules as for a new membership apply.
+    /// The checked change of the role: one revision higher, `in_force` re-run for the kind the account has now. The same rules as for a
+    /// new membership apply (an AI or unknown account is refused).
     ///
     /// # Errors
     /// `ForeignHasNoRole` for a foreign account; for a person the refusals of [`Self::of_person`] about the role and kind.
@@ -145,15 +151,12 @@ impl Membership {
         if matches!(self.member, Member::Foreign(_)) && role.is_some() {
             return Err(GroupProblem::ForeignHasNoRole);
         }
-        let admin = role.as_ref().is_some_and(RoleRef::is_admin);
-        match InForce::of(kind, role.as_ref()) {
-            InForce::NotHuman if admin => return Err(GroupProblem::AgentNotAdmin),
-            InForce::NotHuman => return Err(GroupProblem::AiNotMember),
-            InForce::KindUnknown => return Err(GroupProblem::AiStatusUnknown),
-            InForce::Yes => {}
+        if matches!(self.member, Member::Person(_)) {
+            Self::admitted(kind, role.as_ref())?;
         }
         Ok(Self {
             role,
+            in_force: InForce::of(kind),
             revision: self.revision.next(),
             ..self.clone()
         })
@@ -174,8 +177,88 @@ impl Membership {
     #[must_use]
     pub fn reassessed(&self, kind: PersonKind) -> Self {
         Self {
-            in_force: InForce::of(kind, self.role.as_ref()),
+            in_force: InForce::of(kind),
             ..self.clone()
+        }
+    }
+
+    /// The id of the row.
+    #[must_use]
+    pub const fn id(&self) -> ObjectId {
+        self.id
+    }
+
+    /// The state counter.
+    #[must_use]
+    pub const fn revision(&self) -> Revision {
+        self.revision
+    }
+
+    /// The group.
+    #[must_use]
+    pub const fn group(&self) -> ObjectId {
+        self.group
+    }
+
+    /// Who is the member.
+    #[must_use]
+    pub const fn member(&self) -> &Member {
+        &self.member
+    }
+
+    /// The role; `None` is a plain member.
+    #[must_use]
+    pub const fn role(&self) -> Option<&RoleRef> {
+        self.role.as_ref()
+    }
+
+    /// Since when.
+    #[must_use]
+    pub const fn since(&self) -> Utc {
+        self.since
+    }
+
+    /// When the member left; `None` for a current member.
+    #[must_use]
+    pub const fn until(&self) -> Option<Utc> {
+        self.until
+    }
+
+    /// Who added the member.
+    #[must_use]
+    pub const fn added_by(&self) -> &PersonRef {
+        &self.added_by
+    }
+
+    /// The invitation this membership came from, if any.
+    #[must_use]
+    pub const fn from_invitation(&self) -> Option<ObjectId> {
+        self.from_invitation
+    }
+
+    /// The membership as one that came from accepting this invitation.
+    #[must_use]
+    pub fn from_invitation_of(self, invitation: ObjectId) -> Self {
+        Self {
+            from_invitation: Some(invitation),
+            ..self
+        }
+    }
+
+    /// Whether the row counts.
+    #[must_use]
+    pub const fn in_force(&self) -> InForce {
+        self.in_force
+    }
+
+    /// The level this row gives: a foreign directory account never holds a level or a right (always `Level::None`); a person gets
+    /// the level of the role, `Member` without one. A row that does not count gives `Level::None`.
+    #[must_use]
+    pub fn level(&self) -> Level {
+        match &self.member {
+            Member::Foreign(_) => Level::None,
+            Member::Person(_) if !self.in_force.counts() || !self.is_current() => Level::None,
+            Member::Person(_) => self.role.as_ref().map_or(Level::Member, RoleRef::level),
         }
     }
 

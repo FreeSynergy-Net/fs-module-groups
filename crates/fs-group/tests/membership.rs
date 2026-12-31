@@ -33,7 +33,7 @@ fn an_ai_never_joins_and_is_never_an_admin() {
 }
 
 #[test]
-fn an_unknown_kind_is_never_an_admin() {
+fn an_unknown_kind_is_never_a_member_whatever_the_role() {
     assert!(
         join(PersonKind::Unknown, None).is_ok(),
         "a plain member of unknown kind may stay"
@@ -49,6 +49,50 @@ fn an_unknown_kind_is_never_an_admin() {
     assert_eq!(
         join(PersonKind::Unknown, Some(RoleRef::operator())).expect_err("refused"),
         GroupProblem::AiStatusUnknown
+    );
+}
+
+#[test]
+fn a_role_change_reruns_the_kind_check_and_sets_in_force() {
+    let row = join(PersonKind::Human, None).expect("joined");
+    let managed = row
+        .with_role(Some(RoleRef::manager()), PersonKind::Human)
+        .expect("a human may manage");
+    assert_eq!(managed.in_force(), InForce::Yes);
+    assert_eq!(managed.level(), Level::Manager);
+    assert_eq!(
+        row.with_role(None, PersonKind::Unknown)
+            .expect_err("refused"),
+        GroupProblem::AiStatusUnknown
+    );
+}
+
+#[test]
+fn a_foreign_member_never_holds_a_level_or_a_right() {
+    let row = Membership::of_foreign(
+        id(50),
+        id(1),
+        ForeignAccount("x".to_owned()),
+        at(1),
+        person(0),
+    );
+    assert_eq!(row.level(), Level::None);
+    assert_eq!(row.role(), None);
+    assert!(
+        row.with_role(Some(RoleRef::owner()), PersonKind::Human)
+            .is_err()
+    );
+    let person_row = join(PersonKind::Human, Some(RoleRef::owner())).expect("joined");
+    assert_eq!(person_row.level(), Level::Owner);
+    assert_eq!(
+        person_row.left(at(5)).level(),
+        Level::None,
+        "a former member holds nothing"
+    );
+    assert_eq!(
+        person_row.reassessed(PersonKind::Ai).level(),
+        Level::None,
+        "a row that does not count holds nothing"
     );
 }
 
@@ -94,7 +138,7 @@ fn a_foreign_account_holds_no_role() {
         at(1),
         person(0),
     );
-    assert_eq!(row.role, None);
+    assert_eq!(row.role(), None);
     assert_eq!(
         row.with_role(Some(RoleRef::manager()), PersonKind::Human)
             .expect_err("refused"),
@@ -108,7 +152,7 @@ fn changing_the_role_keeps_the_floors() {
     let managed = row
         .with_role(Some(RoleRef::manager()), PersonKind::Human)
         .expect("a human may manage");
-    assert_eq!(managed.revision.number(), row.revision.number() + 1);
+    assert_eq!(managed.revision().number(), row.revision().number() + 1);
     assert_eq!(
         row.with_role(Some(RoleRef::manager()), PersonKind::Unknown)
             .expect_err("refused"),
@@ -124,21 +168,25 @@ fn changing_the_role_keeps_the_floors() {
 #[test]
 fn a_person_marked_as_ai_later_stays_but_does_not_count() {
     let row = join(PersonKind::Human, Some(RoleRef::manager())).expect("joined");
-    assert!(row.in_force.counts());
-    assert_eq!(row.reassessed(PersonKind::Ai).in_force, InForce::NotHuman);
+    assert!(row.in_force().counts());
+    assert_eq!(row.reassessed(PersonKind::Ai).in_force(), InForce::NotHuman);
     assert_eq!(
-        row.reassessed(PersonKind::Unknown).in_force,
+        row.reassessed(PersonKind::Unknown).in_force(),
         InForce::KindUnknown
     );
     let plain = join(PersonKind::Human, None).expect("joined");
-    assert_eq!(plain.reassessed(PersonKind::Unknown).in_force, InForce::Yes);
+    assert_eq!(
+        plain.reassessed(PersonKind::Unknown).in_force(),
+        InForce::KindUnknown
+    );
+    assert!(!plain.reassessed(PersonKind::Unknown).in_force().counts());
 }
 
 #[test]
 fn leaving_deletes_nothing_and_the_filter_reads_until() {
     let row = join(PersonKind::Human, None).expect("joined");
     let gone = row.left(at(9));
-    assert_eq!(gone.until, Some(at(9)));
+    assert_eq!(gone.until(), Some(at(9)));
     assert!(row.is_current() && !gone.is_current());
     assert!(MemberFilter::Current.matches(&row) && !MemberFilter::Current.matches(&gone));
     assert!(!MemberFilter::Former.matches(&row) && MemberFilter::Former.matches(&gone));
