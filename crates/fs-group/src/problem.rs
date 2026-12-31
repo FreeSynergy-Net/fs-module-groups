@@ -52,6 +52,8 @@ pub enum GroupProblem {
     WrongSide,
     /// The edge no longer has the mode a request was made for.
     Changed,
+    /// Only an accepted invitation leads to a membership.
+    InvitationNotAccepted,
 }
 
 impl ErrorCode for GroupProblem {
@@ -78,6 +80,7 @@ impl ErrorCode for GroupProblem {
         Self::NotInvitee,
         Self::WrongSide,
         Self::Changed,
+        Self::InvitationNotAccepted,
     ];
 
     fn as_str(self) -> &'static str {
@@ -103,6 +106,7 @@ impl ErrorCode for GroupProblem {
             Self::NotInvitee => "not-invitee",
             Self::WrongSide => "wrong-side",
             Self::Changed => "changed",
+            Self::InvitationNotAccepted => "invitation-not-accepted",
         }
     }
 }

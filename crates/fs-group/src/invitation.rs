@@ -34,29 +34,36 @@ pub enum InvitationAnswer {
     Decline,
 }
 
-/// An invitation of a person to a group.
+/// An invitation of a person to a group. The fields are crate-private (read them with the getters): the state changes only through
+/// the checked methods, so nobody outside the crate can mark an invitation as accepted:
+///
+/// ```compile_fail,E0616
+/// # fn demo(mut invitation: fs_group::Invitation) {
+/// invitation.state = fs_group::InvitationState::Accepted;
+/// # }
+/// ```
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Invitation {
     /// The id.
-    pub id: ObjectId,
+    pub(crate) id: ObjectId,
     /// The state counter.
-    pub revision: Revision,
+    pub(crate) revision: Revision,
     /// The group.
-    pub group: ObjectId,
+    pub(crate) group: ObjectId,
     /// Who is invited.
-    pub invitee: PersonRef,
+    pub(crate) invitee: PersonRef,
     /// The role offered; `None` is a plain member.
-    pub role: Option<RoleRef>,
+    pub(crate) role: Option<RoleRef>,
     /// Where it stands.
-    pub state: InvitationState,
+    pub(crate) state: InvitationState,
     /// `None` never runs out.
-    pub expires: Option<Utc>,
+    pub(crate) expires: Option<Utc>,
     /// Who invited.
-    pub invited_by: PersonRef,
+    pub(crate) invited_by: PersonRef,
     /// When it was sent.
-    pub sent: Utc,
+    pub(crate) sent: Utc,
     /// When it was answered, declined, revoked or found expired.
-    pub answered: Option<Utc>,
+    pub(crate) answered: Option<Utc>,
 }
 
 impl Invitation {
@@ -142,7 +149,7 @@ impl Invitation {
     /// for a new membership apply to the kind (an AI or an unknown account is refused).
     ///
     /// # Errors
-    /// `NotPending` when the invitation was not accepted; the refusals of [`Membership::of_person`].
+    /// `InvitationNotAccepted` when the invitation is pending, declined, revoked or expired; the refusals of [`Membership::of_person`].
     pub fn joined(
         &self,
         id: ObjectId,
@@ -150,7 +157,7 @@ impl Invitation {
         now: Utc,
     ) -> Result<Membership, GroupProblem> {
         if self.state != InvitationState::Accepted {
-            return Err(GroupProblem::NotPending);
+            return Err(GroupProblem::InvitationNotAccepted);
         }
         Membership::of_invitation(id, self, kind, self.answered.unwrap_or(now))
     }

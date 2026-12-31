@@ -11,13 +11,16 @@
 
 mod flags;
 mod group;
+mod group_read;
 mod invitation;
+mod invitation_read;
 mod member;
 mod member_filter;
 mod membership;
 pub mod nesting;
 mod problem;
 mod request;
+mod request_read;
 mod role;
 mod visibility;
 

@@ -29,14 +29,14 @@ fn the_invited_person_accepts_or_declines() {
         .answered_by(&person(2), InvitationAnswer::Accept, at(5))
         .expect("accepted");
     assert_eq!(
-        (yes.state, yes.answered),
+        (yes.state(), yes.answered()),
         (InvitationState::Accepted, Some(at(5)))
     );
-    assert_eq!(yes.revision.number(), 2);
+    assert_eq!(yes.revision().number(), 2);
     let no = inv
         .answered_by(&person(2), InvitationAnswer::Decline, at(5))
         .expect("declined");
-    assert_eq!(no.state, InvitationState::Declined);
+    assert_eq!(no.state(), InvitationState::Declined);
 }
 
 #[test]
@@ -71,7 +71,7 @@ fn only_a_pending_invitation_moves() {
         GroupProblem::NotPending
     );
     let revoked = inv.revoked(at(4)).expect("revoked");
-    assert_eq!(revoked.state, InvitationState::Revoked);
+    assert_eq!(revoked.state(), InvitationState::Revoked);
     assert_eq!(
         revoked.revoked(at(5)).expect_err("no"),
         GroupProblem::NotPending
@@ -100,19 +100,15 @@ fn a_late_invitation_reads_as_expired_and_cannot_be_answered() {
 }
 
 fn request(kind: NestingRequestKind) -> NestingRequest {
-    NestingRequest {
-        id: id(70),
-        revision: fs_core_value::Revision::first(),
-        child: id(1),
-        parent: id(2),
+    NestingRequest::pending(
+        id(70),
+        id(1),
+        id(2),
         kind,
-        asked: NestingSide::AsParent,
-        state: RequestState::Pending,
-        requested_by: person(1),
-        requested: at(1),
-        answered_by: None,
-        answered: None,
-    }
+        NestingSide::AsParent,
+        person(1),
+        at(1),
+    )
 }
 
 #[test]
@@ -124,7 +120,7 @@ fn a_request_is_answered_once() {
         .answered(person(3), RequestAnswer::Approve, at(4))
         .expect("approved");
     assert_eq!(
-        (yes.state, yes.answered_by.clone()),
+        (yes.state(), yes.answered_by().cloned()),
         (RequestState::Approved, Some(person(3)))
     );
     assert_eq!(
@@ -139,7 +135,7 @@ fn a_request_is_answered_once() {
     assert_eq!(
         r.answered(person(3), RequestAnswer::Decline, at(4))
             .expect("declined")
-            .state,
+            .state(),
         RequestState::Declined
     );
 }
@@ -150,7 +146,10 @@ fn an_asker_withdraws_and_nobody_is_recorded() {
         mode: NestingMode::Single,
     });
     let w = r.withdrawn(at(2)).expect("withdrawn");
-    assert_eq!((w.state, w.answered_by), (RequestState::Withdrawn, None));
+    assert_eq!(
+        (w.state(), w.answered_by().cloned()),
+        (RequestState::Withdrawn, None)
+    );
 }
 
 #[test]
@@ -214,5 +213,52 @@ fn an_accepted_invitation_builds_the_membership_and_remembers_itself() {
         yes.joined(id(80), PersonKind::Ai, at(6))
             .expect_err("refused"),
         GroupProblem::AgentNotAdmin
+    );
+}
+
+#[test]
+fn only_an_accepted_invitation_reaches_joined() {
+    use fs_group_directory_contract::PersonKind;
+    let pending = invitation(None);
+    let declined = pending
+        .answered_by(&person(2), InvitationAnswer::Decline, at(5))
+        .expect("declined");
+    let revoked = pending.revoked(at(5)).expect("revoked");
+    let expired = invitation(Some(3));
+    for inv in [pending, declined, revoked, expired] {
+        assert_eq!(
+            inv.joined(id(80), PersonKind::Human, at(9))
+                .expect_err("refused"),
+            GroupProblem::InvitationNotAccepted
+        );
+    }
+}
+
+#[test]
+fn a_request_and_an_edge_change_only_through_their_methods() {
+    let r = request(NestingRequestKind::Link {
+        mode: NestingMode::BottomUp,
+    });
+    assert_eq!(
+        (r.state(), r.answered_by(), r.answered_at()),
+        (RequestState::Pending, None, None)
+    );
+    let edge = fs_group::Nesting::new(
+        id(5),
+        id(1),
+        id(2),
+        NestingMode::Single,
+        at(1),
+        person(1),
+        None,
+    );
+    let turned = edge.with_mode(NestingMode::BottomUp);
+    assert_eq!(
+        (turned.mode(), turned.revision().number()),
+        (NestingMode::BottomUp, 2)
+    );
+    assert_eq!(
+        (edge.mode(), edge.link().mode),
+        (NestingMode::Single, NestingMode::Single)
     );
 }

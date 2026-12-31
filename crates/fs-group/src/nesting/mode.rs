@@ -62,24 +62,57 @@ impl Link {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Nesting {
     /// The id of the row.
-    pub id: ObjectId,
+    pub(crate) id: ObjectId,
     /// The state counter.
-    pub revision: Revision,
+    pub(crate) revision: Revision,
     /// The lower group.
-    pub child: ObjectId,
+    pub(crate) child: ObjectId,
     /// The upper group.
-    pub parent: ObjectId,
+    pub(crate) parent: ObjectId,
     /// How the edge acts.
-    pub mode: NestingMode,
+    pub(crate) mode: NestingMode,
     /// When it was linked.
-    pub linked: Utc,
+    pub(crate) linked: Utc,
     /// Who asked for it, or set it at once with the right on both sides.
-    pub linked_by: PersonRef,
+    pub(crate) linked_by: PersonRef,
     /// Who agreed on the other side; `None` when `linked_by` manages both.
-    pub approved_by: Option<PersonRef>,
+    pub(crate) approved_by: Option<PersonRef>,
 }
 
 impl Nesting {
+    /// A new confirmed edge in its first revision.
+    #[must_use]
+    pub fn new(
+        id: ObjectId,
+        child: ObjectId,
+        parent: ObjectId,
+        mode: NestingMode,
+        linked: Utc,
+        linked_by: PersonRef,
+        approved_by: Option<PersonRef>,
+    ) -> Self {
+        Self {
+            id,
+            revision: Revision::first(),
+            child,
+            parent,
+            mode,
+            linked,
+            linked_by,
+            approved_by,
+        }
+    }
+
+    /// The edge with another mode, one revision higher. Whether the new mode fits the tree is checked by `NestingTree::change_mode`.
+    #[must_use]
+    pub fn with_mode(&self, mode: NestingMode) -> Self {
+        Self {
+            mode,
+            revision: self.revision.next(),
+            ..self.clone()
+        }
+    }
+
     /// The edge as the rules read it.
     #[must_use]
     pub const fn link(&self) -> Link {

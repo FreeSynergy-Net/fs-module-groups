@@ -30,8 +30,8 @@ fn group() -> Group {
 #[test]
 fn a_good_draft_makes_a_group_in_its_first_revision() {
     let g = group();
-    assert_eq!(g.revision.number(), 1);
-    assert_eq!((g.created, g.updated), (at(1), at(1)));
+    assert_eq!(g.revision().number(), 1);
+    assert_eq!((g.created(), g.updated()), (at(1), at(1)));
     assert!(g.is_mirrored());
 }
 
@@ -81,15 +81,15 @@ fn a_patch_changes_what_it_names_and_raises_the_revision() {
     let next = g
         .patched(patch, at(7), &FieldLimits::default())
         .expect("patched");
-    assert_eq!(next.name.as_str(), "Big choir");
-    assert_eq!(next.kind, None);
-    assert_eq!(next.description, g.description);
-    assert_eq!(next.visibility, Visibility::Managers);
+    assert_eq!(next.name().as_str(), "Big choir");
+    assert_eq!(next.kind(), None);
+    assert_eq!(next.description(), g.description());
+    assert_eq!(next.visibility(), Visibility::Managers);
     assert_eq!(
-        (next.revision.number(), next.created, next.updated),
+        (next.revision().number(), next.created(), next.updated()),
         (2, at(1), at(7))
     );
-    assert_eq!(g.name.as_str(), "Choir", "the old value is untouched");
+    assert_eq!(g.name().as_str(), "Choir", "the old value is untouched");
 }
 
 #[test]

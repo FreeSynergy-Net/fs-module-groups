@@ -75,30 +75,56 @@ pub enum RequestSide {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NestingRequest {
     /// The id.
-    pub id: ObjectId,
+    pub(crate) id: ObjectId,
     /// The state counter.
-    pub revision: Revision,
+    pub(crate) revision: Revision,
     /// The lower group.
-    pub child: ObjectId,
+    pub(crate) child: ObjectId,
     /// The upper group.
-    pub parent: ObjectId,
+    pub(crate) parent: ObjectId,
     /// What is asked.
-    pub kind: NestingRequestKind,
+    pub(crate) kind: NestingRequestKind,
     /// The side whose managers must agree.
-    pub asked: NestingSide,
+    pub(crate) asked: NestingSide,
     /// Where it stands.
-    pub state: RequestState,
+    pub(crate) state: RequestState,
     /// Who asked.
-    pub requested_by: PersonRef,
+    pub(crate) requested_by: PersonRef,
     /// When.
-    pub requested: Utc,
+    pub(crate) requested: Utc,
     /// Who answered.
-    pub answered_by: Option<PersonRef>,
+    pub(crate) answered_by: Option<PersonRef>,
     /// When it was answered or withdrawn.
-    pub answered: Option<Utc>,
+    pub(crate) answered: Option<Utc>,
 }
 
 impl NestingRequest {
+    /// A new pending request of the asker to the `asked` side.
+    #[must_use]
+    pub fn pending(
+        id: ObjectId,
+        child: ObjectId,
+        parent: ObjectId,
+        kind: NestingRequestKind,
+        asked: NestingSide,
+        requested_by: PersonRef,
+        requested: Utc,
+    ) -> Self {
+        Self {
+            id,
+            revision: Revision::first(),
+            child,
+            parent,
+            kind,
+            asked,
+            state: RequestState::Pending,
+            requested_by,
+            requested,
+            answered_by: None,
+            answered: None,
+        }
+    }
+
     /// The group of the asked side.
     #[must_use]
     pub const fn asked_group(&self) -> ObjectId {

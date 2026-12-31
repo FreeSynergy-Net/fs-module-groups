@@ -35,29 +35,29 @@ impl Default for FieldLimits {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Group {
     /// The id of the group.
-    pub id: ObjectId,
+    pub(crate) id: ObjectId,
     /// The state counter.
-    pub revision: Revision,
+    pub(crate) revision: Revision,
     /// The display name.
-    pub name: Line,
+    pub(crate) name: Line,
     /// A free label of the person ("team", "club"); no logic hangs on it.
-    pub kind: Option<Line>,
+    pub(crate) kind: Option<Line>,
     /// A description.
-    pub description: Option<Prose>,
+    pub(crate) description: Option<Prose>,
     /// The mode preselected for new children; every edge has its own mode.
-    pub default_mode: NestingMode,
+    pub(crate) default_mode: NestingMode,
     /// Who sees the member list.
-    pub visibility: Visibility,
+    pub(crate) visibility: Visibility,
     /// Special category: memberships are sensitive.
-    pub sensitivity: Sensitivity,
+    pub(crate) sensitivity: Sensitivity,
     /// Whether the group is written to a directory.
-    pub mirroring: Mirroring,
+    pub(crate) mirroring: Mirroring,
     /// When it was created.
-    pub created: Utc,
+    pub(crate) created: Utc,
     /// Who created it.
-    pub created_by: PersonRef,
+    pub(crate) created_by: PersonRef,
     /// When it was last changed.
-    pub updated: Utc,
+    pub(crate) updated: Utc,
 }
 
 /// The fields of a new group.
