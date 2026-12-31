@@ -191,7 +191,7 @@ fn an_accepted_invitation_builds_the_membership_and_remembers_itself() {
     assert_eq!(
         inv.joined(id(80), PersonKind::Human, at(6))
             .expect_err("not accepted"),
-        GroupProblem::NotPending
+        GroupProblem::InvitationNotAccepted
     );
     let yes = inv
         .answered_by(&person(2), InvitationAnswer::Accept, at(5))
