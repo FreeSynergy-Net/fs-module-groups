@@ -4,9 +4,12 @@ Version = tag.
 
 ## Unreleased
 
-- Changed (pre-V1 working version, only lightly tested, may change; the move-6 wave): `fs-lib-group-nesting` 0.0.3 (built on the current types 0.2.5 and decision/registry 0.8.6), so the lock no longer holds the old types 0.1.21 or `fs-types` 0.1.21 through the nesting crate.
-- Changed (breaking, pre-V1 working version, only lightly tested, may change): the four write words `group.create`, `group.update`, `group.delete` and `group.restore` are the module's NATIVE commands declared in its sheet; the host serves no generic word of those keys any more (they return per word when its hand handler goes). All four are `human_only`.
-- Changed (breaking): the contract crates are the 0.8 family (fs-kernel-interfaces 0.8.6, fs-rpc 0.14.4, fs-objects 0.5.1, fs-object-host 0.4.3) and the types crate is fs-kernel-types 0.2.5 (the retired name fs-types is gone; paths fs_kernel_types).
+Working version of the move onto the core line, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5). Stacked heads; they land together as one wave (0.5.0 and the rename), not one by one.
+
+- Removed (breaking): the crates `fs-group` and `fs-group-service` (the old model, the rights, the nesting and the service) and what only they used: the generated `catalog/` files and the embedded `commands.json` copies. They cannot resolve on the new index. The module does NOT build or serve a command until the later heads bring the model, natives, sheet and serve loop back on the core line (the old code stays in git history). `commands.toml`, `metainfo.xml`, `texts/`, the licence files and the workflows stay.
+- Changed (breaking): the registry `freesynergy` is the new index (`sparse+https://raw.githubusercontent.com/FreeSynergy-Net/Repository/main/crates/`); the workspace is 0.5.0 with rust-version 1.97.1.
+- Added: crate `fs-group-directory`, the directory contract (port `GroupDirectory`, values, stable error codes, the planner that never writes an AI or unknown item, `NoDirectory`); its only dependency is `fs-core-value`. The type of a member the directory holds that no person maps to is `ForeignAccount`.
+- Added: crate `fs-group-directory-kit`, the `FakeDirectory` and the conformance rows every adapter runs (a dev-dependency only), and the crate-graph row `contract_depends_on_core_value_crates_only` that fails when `fs-group-directory` gets a normal dependency other than a `fs-core-*` crate.
 
 ## 0.4.1
 

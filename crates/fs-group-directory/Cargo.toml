@@ -1,0 +1,16 @@
+[package]
+name = "fs-group-directory"
+description = "The group directory contract of the core line: the port GroupDirectory (consumed by the group module, implemented by adapters), its values and error codes, the planner that never writes an AI or unknown item, and NoDirectory; core value crates only, safe code only"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-core-value = { version = "0.4.0", registry = "freesynergy" }
+
+[lints.rust]
+unsafe_code = "forbid"

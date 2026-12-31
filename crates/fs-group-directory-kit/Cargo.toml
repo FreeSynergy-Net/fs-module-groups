@@ -1,0 +1,17 @@
+[package]
+name = "fs-group-directory-kit"
+description = "Test kit of the group directory contract: the in-memory FakeDirectory and the conformance rows every adapter runs; a dev-dependency only, safe code only"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-core-value = { version = "0.4.0", registry = "freesynergy" }
+fs-group-directory = { version = "0.5.0", path = "../fs-group-directory", registry = "freesynergy" }
+
+[lints.rust]
+unsafe_code = "forbid"

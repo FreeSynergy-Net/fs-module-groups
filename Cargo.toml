@@ -1,11 +1,23 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-group", "crates/fs-group-service"]
+members = ["crates/fs-group-directory", "crates/fs-group-directory-kit"]
 
 [workspace.package]
-version = "0.4.1"
+version = "0.5.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-module-group"
 edition = "2024"
 license = "MIT OR Apache-2.0"
-rust-version = "1.95"
+rust-version = "1.97.1"
+# ADR 0041: keep debug output small
+[profile.dev]
+debug = "line-tables-only"      # enough for backtraces, a fraction of full debug info
+incremental = true
+
+[profile.dev.package."*"]
+debug = false                    # no debug info for dependencies
+
+[profile.release]
+debug = false
+strip = "symbols"
+lto = "thin"
