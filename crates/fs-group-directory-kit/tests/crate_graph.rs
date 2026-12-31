@@ -35,17 +35,19 @@ fn scan(text: &str) -> (Vec<String>, Vec<String>) {
 #[test]
 fn contract_depends_on_core_value_crates_only() {
     let (names, odd) = scan(&manifest());
-    assert!(
-        !names.is_empty(),
+    assert_ne!(
+        names.len(),
+        0,
         "the scan found no dependency: the row is blind"
     );
     let foreign: Vec<_> = names
         .iter()
         .filter(|n| !n.starts_with("fs-core-"))
         .collect();
-    assert!(foreign.is_empty(), "not a core value crate: {foreign:?}");
-    assert!(
-        odd.is_empty(),
+    assert_eq!(foreign.len(), 0, "not a core value crate: {foreign:?}");
+    assert_eq!(
+        odd.len(),
+        0,
         "other dependency sections are not allowed: {odd:?}"
     );
 }

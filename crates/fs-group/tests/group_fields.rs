@@ -66,7 +66,7 @@ fn a_sensitive_group_is_never_mirrored() {
         vec![GroupProblem::SensitiveNotMirrored]
     );
     d.mirroring = Mirroring::Off;
-    assert!(d.problems(&FieldLimits::default()).is_empty());
+    assert_eq!(d.problems(&FieldLimits::default()).len(), 0);
 }
 
 #[test]

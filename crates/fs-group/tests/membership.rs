@@ -34,9 +34,10 @@ fn an_ai_never_joins_and_is_never_an_admin() {
 
 #[test]
 fn an_unknown_kind_is_never_a_member_whatever_the_role() {
-    assert!(
-        join(PersonKind::Unknown, None).is_ok(),
-        "a plain member of unknown kind may stay"
+    assert_eq!(
+        join(PersonKind::Unknown, None).expect_err("refused"),
+        GroupProblem::AiStatusUnknown,
+        "unknown counts as an AI: no member at all"
     );
     assert_eq!(
         join(PersonKind::Unknown, Some(RoleRef::manager())).expect_err("refused"),
@@ -120,7 +121,7 @@ fn only_a_person_or_a_profile_is_a_member() {
             id(50),
             id(1),
             profile,
-            PersonKind::Unknown,
+            PersonKind::Human,
             None,
             at(1),
             person(0)

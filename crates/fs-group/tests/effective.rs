@@ -53,7 +53,7 @@ fn top_down_members_count_downward() {
 fn single_edges_carry_nothing() {
     let t = tree(2, &[(1, 2, NestingMode::Single)]);
     let rows = [member(50, 1, 1)];
-    assert!(effective_members(&t, &rows, id(2)).is_empty());
+    assert_eq!(effective_members(&t, &rows, id(2)).len(), 0);
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn an_ai_row_does_not_count_and_a_former_member_does_not_count() {
     let ai = member(50, 1, 1).reassessed(PersonKind::Ai);
     assert_eq!(ai.in_force(), InForce::NotHuman);
     let gone = member(51, 1, 2).left(at(5));
-    assert!(effective_members(&t, &[ai, gone], id(1)).is_empty());
+    assert_eq!(effective_members(&t, &[ai, gone], id(1)).len(), 0);
 }
 
 #[test]
@@ -120,13 +120,13 @@ fn foreign_accounts_are_not_persons_and_not_listed() {
         person(0),
     );
     assert!(matches!(row.member(), Member::Foreign(_)));
-    assert!(effective_members(&t, &[row], id(1)).is_empty());
+    assert_eq!(effective_members(&t, &[row], id(1)).len(), 0);
 }
 
 #[test]
 fn an_unknown_group_has_no_members() {
     let t = tree(1, &[]);
-    assert!(effective_members(&t, &[member(50, 9, 1)], id(9)).is_empty());
+    assert_eq!(effective_members(&t, &[member(50, 9, 1)], id(9)).len(), 0);
 }
 
 #[test]
@@ -160,7 +160,7 @@ fn groups_of_a_person_with_origin() {
     );
     assert_eq!(groups[0].direct, Some(id(50)));
     assert_eq!(groups[2].inherited[0].via, vec![id(1), id(2), id(3)]);
-    assert!(effective_groups(&t, &rows, &person(2)).is_empty());
+    assert_eq!(effective_groups(&t, &rows, &person(2)).len(), 0);
 }
 
 #[test]
@@ -175,11 +175,12 @@ fn a_hidden_source_shows_only_inherited() {
     assert_eq!(all, *origin);
     let source_hidden = origin.concealed(|g| *g != id(1));
     assert_eq!(source_hidden.from, None);
-    assert!(source_hidden.via.is_empty());
+    assert_eq!(source_hidden.via.len(), 0);
     let middle_hidden = origin.concealed(|g| *g != id(2));
     assert_eq!(middle_hidden.from, Some(id(1)));
-    assert!(
-        middle_hidden.via.is_empty(),
+    assert_eq!(
+        middle_hidden.via.len(),
+        0,
         "the shape of the tree stays hidden"
     );
 }
@@ -195,6 +196,6 @@ fn the_walk_never_turns_a_foreign_member_into_a_membership_or_a_grant() {
         person(0),
     );
     assert_eq!(foreign.level(), fs_group::Level::None);
-    assert!(effective_members(&t, &[foreign.clone()], id(1)).is_empty());
-    assert!(effective_members(&t, &[foreign], id(2)).is_empty());
+    assert_eq!(effective_members(&t, &[foreign.clone()], id(1)).len(), 0);
+    assert_eq!(effective_members(&t, &[foreign], id(2)).len(), 0);
 }

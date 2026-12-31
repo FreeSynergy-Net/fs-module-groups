@@ -71,7 +71,7 @@ impl Membership {
     ///
     /// # Errors
     /// `MemberKindNotAllowed` for a group or an organisation; `AgentNotAdmin` for an AI with an administrator role; `AiNotMember` for an
-    /// AI; `AiStatusUnknown` for an administrator role of an account of unknown kind.
+    /// AI; `AiStatusUnknown` for an account of unknown kind (counts as an AI, whatever the role).
     pub fn of_person(
         id: ObjectId,
         group: ObjectId,

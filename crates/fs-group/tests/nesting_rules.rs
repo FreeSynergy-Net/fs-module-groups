@@ -50,7 +50,7 @@ fn unknown_group_is_refused_first() {
         problem(t.link(id(9), id(1), NestingMode::BottomUp)).0,
         GroupProblem::UnknownGroup
     );
-    assert!(t.links().is_empty());
+    assert_eq!(t.links().len(), 0);
 }
 
 #[test]
@@ -120,7 +120,7 @@ fn a_cycle_of_single_edges_is_allowed() {
     t.link(id(2), id(3), NestingMode::Single).expect("single");
     t.link(id(3), id(1), NestingMode::Single)
         .expect("listed in");
-    assert!(t.problems().is_empty());
+    assert_eq!(t.problems().len(), 0);
 }
 
 #[test]
@@ -164,8 +164,9 @@ fn a_very_long_chain_does_not_overflow_the_stack() {
         .map(|n| (id(n), Sensitivity::Ordinary))
         .collect();
     let t = NestingTree::from_parts(DepthLimit::default(), groups, links);
-    assert!(
-        !t.problems().is_empty(),
+    assert_ne!(
+        t.problems().len(),
+        0,
         "a chain over the limit is reported, not followed forever"
     );
 }
