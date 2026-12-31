@@ -1,5 +1,5 @@
 [package]
-name = "fs-group-directory-kit"
+name = "fs-group-mirror-kit"
 description = "Test kit of the group directory contract: the in-memory FakeDirectory and the conformance rows every adapter runs; a dev-dependency only, safe code only"
 version.workspace = true
 authors.workspace = true
@@ -11,7 +11,7 @@ publish = ["freesynergy"]
 
 [dependencies]
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
-fs-group-directory = { version = "0.5.0", path = "../fs-group-directory", registry = "freesynergy" }
+fs-group-mirror = { version = "0.5.0", path = "../fs-group-mirror", registry = "freesynergy" }
 
 [lints.rust]
 unsafe_code = "forbid"

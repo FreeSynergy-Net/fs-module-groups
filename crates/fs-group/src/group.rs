@@ -8,7 +8,7 @@ use crate::problem::GroupProblem;
 use crate::visibility::Visibility;
 use fs_core_time::Utc;
 use fs_core_value::{CheckedName, Line, ObjectId, PersonRef, Prose, Revision};
-use fs_group_directory::PersonKind;
+use fs_group_mirror::PersonKind;
 
 /// The most characters of the free fields. A default, handed in as data; a profile may hand in other limits.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

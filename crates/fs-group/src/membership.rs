@@ -8,7 +8,7 @@ use crate::problem::GroupProblem;
 use crate::role::{Level, RoleRef};
 use fs_core_time::Utc;
 use fs_core_value::{ObjectId, PartyKind, PersonRef, Revision};
-use fs_group_directory::{ForeignAccount, PersonKind};
+use fs_group_mirror::{ForeignAccount, PersonKind};
 
 /// Whether a stored membership counts right now.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

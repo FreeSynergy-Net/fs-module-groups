@@ -9,7 +9,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use fs_core_value::{ObjectId, PersonRef};
 
 use crate::conformance::Seed;
-use fs_group_directory::{
+use fs_group_mirror::{
     Applied, DirectoryError, DirectoryGroup, ForeignAccount, GroupChange, GroupDirectory,
     MemberItem, PersonKind, Refusal,
 };

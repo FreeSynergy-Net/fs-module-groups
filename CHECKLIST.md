@@ -2,7 +2,7 @@
 
 Stacked heads of the move onto the core line. They land together as one wave (0.5.0, the rename to the plural module name, the consumers).
 
-1. [x] G1 base and contract: new index, old crates removed, `fs-group-directory` (contract), `fs-group-directory-kit` (fake and rows), crate-graph row.
+1. [x] G1 base and contract: new index, old crates removed, `fs-group-mirror` (contract), `fs-group-mirror-kit` (fake and rows), crate-graph row.
 2. [x] G2 model `fs-group` on core values: Group, Membership, Nesting, NestingRequest, Invitation, roles, visibility, mode on `ObjectId` and `PersonRef`; folds the nesting library (the library gets no further release; checked in the live index: only fs-group 0.3.5 and 0.4.1 used it).
 3. [ ] G3 natives: nesting and invitations (the rules move almost unchanged on the new types; the rows shrink to the kit set).
 4. [ ] G4 natives: group, owner, members, history (over the object host; use the host's record history if it keeps one, else a native table).

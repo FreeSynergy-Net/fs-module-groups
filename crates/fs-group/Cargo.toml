@@ -13,7 +13,7 @@ publish = ["freesynergy"]
 fs-core-code = { version = "0.4.0", registry = "freesynergy" }
 fs-core-time = { version = "0.4.0", registry = "freesynergy" }
 fs-core-value = { version = "0.4.0", registry = "freesynergy" }
-fs-group-directory = { version = "0.5.0", path = "../fs-group-directory", registry = "freesynergy" }
+fs-group-mirror = { version = "0.5.0", path = "../fs-group-mirror", registry = "freesynergy" }
 
 [lints.rust]
 unsafe_code = "forbid"

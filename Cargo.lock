@@ -32,22 +32,22 @@ dependencies = [
  "fs-core-code",
  "fs-core-time",
  "fs-core-value",
- "fs-group-directory",
+ "fs-group-mirror",
 ]
 
 [[package]]
-name = "fs-group-directory"
+name = "fs-group-mirror"
 version = "0.5.0"
 dependencies = [
  "fs-core-value",
 ]
 
 [[package]]
-name = "fs-group-directory-kit"
+name = "fs-group-mirror-kit"
 version = "0.5.0"
 dependencies = [
  "fs-core-value",
- "fs-group-directory",
+ "fs-group-mirror",
 ]
 
 [[package]]

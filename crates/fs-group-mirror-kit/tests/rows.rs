@@ -1,11 +1,11 @@
 //! The conformance rows against the fake and against `NoDirectory`, plus the planner.
 
-use fs_group_directory::{
+use fs_group_mirror::{
     DirectoryError, GroupChange, GroupDirectory, HoldReason, MemberItem, NoDirectory, PersonKind,
     plan_members,
 };
-use fs_group_directory_kit::FakeDirectory;
-use fs_group_directory_kit::conformance::{group_id, person, run_all, run_refusing};
+use fs_group_mirror_kit::FakeDirectory;
+use fs_group_mirror_kit::conformance::{group_id, person, run_all, run_refusing};
 
 #[test]
 fn fake_passes_every_row() {

@@ -1,13 +1,13 @@
 //! The crate-graph row: the contract crate depends on core value crates only.
 //!
-//! Pattern: Contract test (rows as functions) - reads the manifest of `fs-group-directory` as text (no extra crate) and fails when a
+//! Pattern: Contract test (rows as functions) - reads the manifest of `fs-group-mirror` as text (no extra crate) and fails when a
 //! normal dependency is not a `fs-core-*` crate, or when a dependency is hidden in a build, target or table section.
 
 use std::path::PathBuf;
 
 fn manifest() -> String {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../fs-group-directory/Cargo.toml");
-    std::fs::read_to_string(path).expect("the manifest of fs-group-directory is readable")
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../fs-group-mirror/Cargo.toml");
+    std::fs::read_to_string(path).expect("the manifest of fs-group-mirror is readable")
 }
 
 /// The names under `[dependencies]`, and the section headers that could hide another dependency.
