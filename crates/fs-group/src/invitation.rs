@@ -1,0 +1,138 @@
+//! An invitation to join a group and its life.
+//!
+//! Pattern: State - a small life (pending, then accepted, declined, revoked or expired) with the transitions as pure functions; only a
+//! pending invitation moves. Writing the membership an acceptance leads to is the work of the module, not of this value.
+
+use crate::problem::GroupProblem;
+use crate::role::RoleRef;
+use fs_core_time::Utc;
+use fs_core_value::{ObjectId, PersonRef, Revision};
+
+/// The state of an invitation.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum InvitationState {
+    /// Waiting for the answer.
+    Pending,
+    /// The invited person joined.
+    Accepted,
+    /// The invited person said no.
+    Declined,
+    /// The inviter or a manager took it back.
+    Revoked,
+    /// The time ran out before an answer.
+    Expired,
+}
+
+/// The answer of the invited person.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InvitationAnswer {
+    /// Join.
+    Accept,
+    /// Do not join.
+    Decline,
+}
+
+/// An invitation of a person to a group.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Invitation {
+    /// The id.
+    pub id: ObjectId,
+    /// The state counter.
+    pub revision: Revision,
+    /// The group.
+    pub group: ObjectId,
+    /// Who is invited.
+    pub invitee: PersonRef,
+    /// The role offered; `None` is a plain member.
+    pub role: Option<RoleRef>,
+    /// Where it stands.
+    pub state: InvitationState,
+    /// `None` never runs out.
+    pub expires: Option<Utc>,
+    /// Who invited.
+    pub invited_by: PersonRef,
+    /// When it was sent.
+    pub sent: Utc,
+    /// When it was answered, declined, revoked or found expired.
+    pub answered: Option<Utc>,
+}
+
+impl Invitation {
+    /// A new pending invitation.
+    #[must_use]
+    pub fn pending(
+        id: ObjectId,
+        group: ObjectId,
+        invitee: PersonRef,
+        role: Option<RoleRef>,
+        expires: Option<Utc>,
+        invited_by: PersonRef,
+        sent: Utc,
+    ) -> Self {
+        Self {
+            id,
+            revision: Revision::first(),
+            group,
+            invitee,
+            role,
+            state: InvitationState::Pending,
+            expires,
+            invited_by,
+            sent,
+            answered: None,
+        }
+    }
+
+    /// The state at `now`: a pending invitation past its time reads as `Expired`.
+    #[must_use]
+    pub fn state_at(&self, now: Utc) -> InvitationState {
+        match (self.state, self.expires) {
+            (InvitationState::Pending, Some(end)) if end <= now => InvitationState::Expired,
+            (state, _) => state,
+        }
+    }
+
+    fn moved(&self, state: InvitationState, now: Utc) -> Self {
+        Self {
+            state,
+            answered: Some(now),
+            revision: self.revision.next(),
+            ..self.clone()
+        }
+    }
+
+    /// The invitation after the invited person answered.
+    ///
+    /// # Errors
+    /// `NotInvitee` when somebody else answers (checked first: nobody learns the state of an invitation that is not theirs);
+    /// `NotPending` when it is no longer pending at `now`.
+    pub fn answered_by(
+        &self,
+        who: &PersonRef,
+        answer: InvitationAnswer,
+        now: Utc,
+    ) -> Result<Self, GroupProblem> {
+        if who.id != self.invitee.id {
+            return Err(GroupProblem::NotInvitee);
+        }
+        if self.state_at(now) != InvitationState::Pending {
+            return Err(GroupProblem::NotPending);
+        }
+        let state = match answer {
+            InvitationAnswer::Accept => InvitationState::Accepted,
+            InvitationAnswer::Decline => InvitationState::Declined,
+        };
+        Ok(self.moved(state, now))
+    }
+
+    /// The invitation after it was taken back. Who may do that is a right and is decided by the module.
+    ///
+    /// # Errors
+    /// `NotPending` when it is no longer pending at `now`.
+    pub fn revoked(&self, now: Utc) -> Result<Self, GroupProblem> {
+        if self.state_at(now) != InvitationState::Pending {
+            return Err(GroupProblem::NotPending);
+        }
+        Ok(self.moved(InvitationState::Revoked, now))
+    }
+}

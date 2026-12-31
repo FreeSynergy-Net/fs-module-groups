@@ -1,0 +1,19 @@
+[package]
+name = "fs-group"
+description = "The model of the group module on core values: group, membership, nesting, nesting request, invitation, roles and visibility, with the pure rules that need no store (field checks, nesting cycles and depth, effective membership); no storage, no service, no host, safe code only"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+fs-core-code = { version = "0.4.0", registry = "freesynergy" }
+fs-core-time = { version = "0.4.0", registry = "freesynergy" }
+fs-core-value = { version = "0.4.0", registry = "freesynergy" }
+fs-group-directory = { version = "0.5.0", path = "../fs-group-directory", registry = "freesynergy" }
+
+[lints.rust]
+unsafe_code = "forbid"
