@@ -61,10 +61,12 @@ impl NestingTree {
     pub(crate) fn safe_links(&self) -> Vec<Link> {
         self.links
             .iter()
-            .filter(|l| match (self.groups.get(&l.child), self.groups.get(&l.parent)) {
-                (Some(a), Some(b)) => a == b,
-                _ => false,
-            })
+            .filter(
+                |l| match (self.groups.get(&l.child), self.groups.get(&l.parent)) {
+                    (Some(a), Some(b)) => a == b,
+                    _ => false,
+                },
+            )
             .cloned()
             .collect()
     }

@@ -111,10 +111,10 @@ impl Membership {
     /// The refusal for an account of this kind with this role, `Ok` for a human. An AI is never a member (never an administrator);
     /// an account of unknown kind counts as an AI.
     fn admitted(kind: PersonKind, role: Option<&RoleRef>) -> Result<(), GroupProblem> {
-        if role.is_some_and(|r| *r == RoleRef::operator()) {
-            return Err(GroupProblem::OperatorRoleNotGiven);
-        }
         match InForce::of(kind) {
+            InForce::Yes if role.is_some_and(|r| *r == RoleRef::operator()) => {
+                Err(GroupProblem::OperatorRoleNotGiven)
+            }
             InForce::Yes => Ok(()),
             InForce::NotHuman if role.is_some_and(RoleRef::is_admin) => {
                 Err(GroupProblem::AgentNotAdmin)
