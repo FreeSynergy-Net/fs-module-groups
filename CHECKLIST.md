@@ -37,3 +37,8 @@ Carried over from the model head (G2): pure rules that need a store or the host 
 27. [ ] G3/G4 (host side): one live membership per invitation: the host refuses a second `Invitation::joined()` result for the same invitation id (the row remembers it in `from_invitation`).
 
 The cards of the removed code (old rights, nesting, invitations, service) were classified outdated by the rewrite: each returns with the head that rebuilds its part. The old text is in git history (`git show ecf8987:CHECKLIST.md`).
+- [ ] Card (full read of the core line): the directory contract also refuses REMOVING an AI or unknown item, so a cleanup of such an item by a delta has no path; the security pair decides whether `remove_members` may carry them.
+- [ ] Card: `MemberItem` has public fields; say in its doc that the kind of an item comes from the person facts only, never from the item.
+- [ ] Card: `Membership::reassessed()` changes `in_force` without a new revision; give it one, with a row.
+- [ ] Card (G4): `Invitation::joined()` can be called twice; the store keeps ONE membership row per invitation (a row in the store head).
+- [ ] Card: `directory_id()` returns a bare `String`; give it a type.
