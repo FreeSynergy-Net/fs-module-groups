@@ -83,7 +83,7 @@ pub fn effective_members(
         return Vec::new();
     }
     let mut out: BTreeMap<String, EffectiveMember> = BTreeMap::new();
-    for source in hull(&tree.links, group) {
+    for source in hull(&tree.safe_links(), group) {
         for (person, row) in counting(memberships, source.group) {
             let entry = out
                 .entry(person.id.canonical())
@@ -122,8 +122,9 @@ pub fn effective_groups(
                 .map(move |(_, m)| (*g, m.id()))
         })
         .collect();
+    let links = tree.safe_links();
     for (start, row) in direct_in {
-        for target in forward(&tree.links, start)
+        for target in forward(&links, start)
             .into_iter()
             .filter(|t| tree.groups.contains_key(&t.group))
         {

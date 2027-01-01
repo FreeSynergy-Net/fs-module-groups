@@ -56,6 +56,8 @@ pub enum GroupProblem {
     InvitationNotAccepted,
     /// Only an approved request of the right kind leads to an edge or to a change of its mode.
     RequestNotApproved,
+    /// The operator role is given only by the local command on the server, never by a way of this model.
+    OperatorRoleNotGiven,
 }
 
 impl ErrorCode for GroupProblem {
@@ -84,6 +86,7 @@ impl ErrorCode for GroupProblem {
         Self::Changed,
         Self::InvitationNotAccepted,
         Self::RequestNotApproved,
+        Self::OperatorRoleNotGiven,
     ];
 
     fn as_str(self) -> &'static str {
@@ -111,6 +114,7 @@ impl ErrorCode for GroupProblem {
             Self::Changed => "changed",
             Self::InvitationNotAccepted => "invitation-not-accepted",
             Self::RequestNotApproved => "request-not-approved",
+            Self::OperatorRoleNotGiven => "operator-role-not-given",
         }
     }
 }

@@ -54,6 +54,21 @@ impl NestingTree {
         }
     }
 
+    /// The links the member graph may walk: both ends are groups of the tree and both have the same sensitivity. A tree made by
+    /// [`Self::from_parts`] is not checked, so an old link between a sensitive and an ordinary group, or to a group the tree does not
+    /// know, is skipped here and never makes a member effective (see [`Self::problems`] for what is wrong).
+    #[must_use]
+    pub(crate) fn safe_links(&self) -> Vec<Link> {
+        self.links
+            .iter()
+            .filter(|l| match (self.groups.get(&l.child), self.groups.get(&l.parent)) {
+                (Some(a), Some(b)) => a == b,
+                _ => false,
+            })
+            .cloned()
+            .collect()
+    }
+
     /// The depth limit that changes apply.
     #[must_use]
     pub const fn depth(&self) -> DepthLimit {

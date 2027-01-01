@@ -71,7 +71,8 @@ impl Membership {
     ///
     /// # Errors
     /// `MemberKindNotAllowed` for a group or an organisation; `AgentNotAdmin` for an AI with an administrator role; `AiNotMember` for an
-    /// AI; `AiStatusUnknown` for an account of unknown kind (counts as an AI, whatever the role).
+    /// AI; `AiStatusUnknown` for an account of unknown kind (counts as an AI, whatever the role); `OperatorRoleNotGiven` for the
+    /// operator role (only the local command on the server gives it).
     pub fn of_person(
         id: ObjectId,
         group: ObjectId,
@@ -110,6 +111,9 @@ impl Membership {
     /// The refusal for an account of this kind with this role, `Ok` for a human. An AI is never a member (never an administrator);
     /// an account of unknown kind counts as an AI.
     fn admitted(kind: PersonKind, role: Option<&RoleRef>) -> Result<(), GroupProblem> {
+        if role.is_some_and(|r| *r == RoleRef::operator()) {
+            return Err(GroupProblem::OperatorRoleNotGiven);
+        }
         match InForce::of(kind) {
             InForce::Yes => Ok(()),
             InForce::NotHuman if role.is_some_and(RoleRef::is_admin) => {
