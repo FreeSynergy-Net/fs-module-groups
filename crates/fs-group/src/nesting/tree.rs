@@ -67,7 +67,7 @@ impl NestingTree {
                     _ => false,
                 },
             )
-            .cloned()
+            .copied()
             .collect()
     }
 
