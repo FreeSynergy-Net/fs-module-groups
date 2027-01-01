@@ -2,6 +2,8 @@
 //!
 //! Pattern: Value Object - immutable pairs of groups with a mode.
 
+use crate::problem::GroupProblem;
+use crate::request::{NestingRequest, NestingRequestKind, RequestState};
 use fs_core_time::Utc;
 use fs_core_value::{ObjectId, PersonRef, Revision};
 
@@ -80,16 +82,15 @@ pub struct Nesting {
 }
 
 impl Nesting {
-    /// A new confirmed edge in its first revision.
+    /// A new confirmed edge of a person who manages BOTH sides: nobody else had to agree, so there is no `approved_by`.
     #[must_use]
-    pub fn new(
+    pub fn by_manager(
         id: ObjectId,
         child: ObjectId,
         parent: ObjectId,
         mode: NestingMode,
         linked: Utc,
         linked_by: PersonRef,
-        approved_by: Option<PersonRef>,
     ) -> Self {
         Self {
             id,
@@ -99,18 +100,70 @@ impl Nesting {
             mode,
             linked,
             linked_by,
-            approved_by,
+            approved_by: None,
         }
     }
 
-    /// The edge with another mode, one revision higher. Whether the new mode fits the tree is checked by `NestingTree::change_mode`.
+    /// The edge an approved request leads to: the one place that names an approver. `linked_by` is the asker, `approved_by` the person
+    /// who answered, the mode the one the request asked for.
+    ///
+    /// # Errors
+    /// `RequestNotApproved` when the request is not approved, not a link request, or has no answering person.
+    pub fn from_request(
+        id: ObjectId,
+        request: &NestingRequest,
+        linked: Utc,
+    ) -> Result<Self, GroupProblem> {
+        let (NestingRequestKind::Link { mode }, RequestState::Approved, Some(by)) =
+            (request.kind(), request.state(), request.answered_by())
+        else {
+            return Err(GroupProblem::RequestNotApproved);
+        };
+        Ok(Self {
+            id,
+            revision: Revision::first(),
+            child: request.child(),
+            parent: request.parent(),
+            mode: *mode,
+            linked,
+            linked_by: request.requested_by().clone(),
+            approved_by: Some(by.clone()),
+        })
+    }
+
+    /// The edge with another mode by a person who manages both sides, one revision higher. Whether the new mode fits the tree is checked
+    /// by `NestingTree::change_mode`.
     #[must_use]
-    pub fn with_mode(&self, mode: NestingMode) -> Self {
+    pub fn with_mode_by_manager(&self, mode: NestingMode) -> Self {
         Self {
             mode,
             revision: self.revision.next(),
+            approved_by: None,
             ..self.clone()
         }
+    }
+
+    /// The edge with the mode an approved mode-change request asked for, one revision higher; `approved_by` is the person who answered.
+    ///
+    /// # Errors
+    /// `RequestNotApproved` when the request is not approved, not a mode change, names another edge, or has no answering person;
+    /// `Changed` when the edge no longer has the mode the request was made for.
+    pub fn with_approved_mode(&self, request: &NestingRequest) -> Result<Self, GroupProblem> {
+        let (NestingRequestKind::ChangeMode { nesting, to, .. }, RequestState::Approved, Some(by)) =
+            (request.kind(), request.state(), request.answered_by())
+        else {
+            return Err(GroupProblem::RequestNotApproved);
+        };
+        if *nesting != self.id {
+            return Err(GroupProblem::RequestNotApproved);
+        }
+        request.kind().still_fits(self.mode)?;
+        Ok(Self {
+            mode: *to,
+            revision: self.revision.next(),
+            approved_by: Some(by.clone()),
+            ..self.clone()
+        })
     }
 
     /// The edge as the rules read it.

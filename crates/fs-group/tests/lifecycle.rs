@@ -243,16 +243,9 @@ fn a_request_and_an_edge_change_only_through_their_methods() {
         (r.state(), r.answered_by(), r.answered_at()),
         (RequestState::Pending, None, None)
     );
-    let edge = fs_group::Nesting::new(
-        id(5),
-        id(1),
-        id(2),
-        NestingMode::Single,
-        at(1),
-        person(1),
-        None,
-    );
-    let turned = edge.with_mode(NestingMode::BottomUp);
+    let edge =
+        fs_group::Nesting::by_manager(id(5), id(1), id(2), NestingMode::Single, at(1), person(1));
+    let turned = edge.with_mode_by_manager(NestingMode::BottomUp);
     assert_eq!(
         (turned.mode(), turned.revision().number()),
         (NestingMode::BottomUp, 2)
