@@ -87,13 +87,13 @@ fn an_old_link_across_sensitivity_or_outside_the_tree_makes_nobody_effective() {
         &[(1, Sensitivity::Special), (2, Sensitivity::Ordinary)],
         &[(1, 2)],
     );
-    assert!(effective_members(&across, &rows, id(2)).is_empty());
+    assert_eq!(effective_members(&across, &rows, id(2)).len(), 0);
     assert_eq!(effective_groups(&across, &rows, &person(1)).len(), 1);
 
     let outside = loaded(
         &[(1, Sensitivity::Ordinary), (2, Sensitivity::Ordinary)],
         &[(1, 9)],
     );
-    assert!(effective_members(&outside, &rows, id(2)).is_empty());
+    assert_eq!(effective_members(&outside, &rows, id(2)).len(), 0);
     assert_eq!(effective_groups(&outside, &rows, &person(1)).len(), 1);
 }
